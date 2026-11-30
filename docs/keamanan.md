@@ -102,9 +102,9 @@ Berikut adalah tabel matriks seluruh titik rawan di KampusLMS dan pembuktian mek
 | **4** | **Hapus Mata Kuliah**<br>`DELETE /mata-kuliah/{course}` | Dosen mengirim request DELETE ke salah satu mata kuliah. | Terhapusnya mata kuliah dan relasi tugas secara sepihak. | **Strict Admin Authorization:**<br>Hanya pengguna dengan `role === 'admin'` yang diizinkan menghapus. | [`CoursePolicy.php:59-62`](../app/Policies/CoursePolicy.php#L59-L62)<br>Dipanggil di [`CourseController.php:151`](../app/Http/Controllers/CourseController.php#L151) | `test_non_admin_cannot_delete_course` | **PASS (403)** |
 | **5** | **Akses Tugas Berstatus Draft**<br>`GET /tugas/{assignment}` | Mahasiswa menebak ID tugas masa depan yang masih berstatus `draft`. | Mahasiswa mencuri soal tugas/ujian sebelum waktu rilis resmi. | **Status Filtering pada Policy:**<br>Mahasiswa ditolak jika `$assignment->status === 'draft'`. | [`AssignmentPolicy.php:32-39`](../app/Policies/AssignmentPolicy.php#L32-L39)<br>Dipanggil di [`AssignmentController.php:112`](../app/Http/Controllers/AssignmentController.php#L112) | `test_student_cannot_view_draft_assignment` | **PASS (403)** |
 | **6** | **Pengumpulan Tugas Liar**<br>`POST /tugas/{assignment}/submit` | Mahasiswa yang tidak mengambil MK mencoba mengirim submission ke tugas MK tersebut. | Terjadinya data yatim dan polusi database akademik. | **Enrollment Verification:**<br>Memeriksa bahwa mahasiswa terdaftar aktif pada MK tugas bersangkutan. | [`AssignmentPolicy.php:79-89`](../app/Policies/AssignmentPolicy.php#L79-L89)<br>Dipanggil di [`AssignmentController.php:143`](../app/Http/Controllers/AssignmentController.php#L143) | `test_unenrolled_student_cannot_submit_assignment_prevents_idor` | **PASS (403)** |
-| **7** | **Unduh & Kelola Materi**<br>`GET /materi/{material}/download`<br>`DELETE /materi/{material}` | Mahasiswa dari luar kelas mengunduh materi berbayar/internal, atau mencoba menghapusnya. | Kebocoran hak cipta materi pembelajaran dan vandalisme data. | **MaterialPolicy Access Control:**<br>Unduh hanya jika terdaftar di MK. Hapus hanya jika Admin atau Dosen pengampu. | [`MaterialPolicy.php:33-40,65-72`](../app/Policies/MaterialPolicy.php#L33-L40)<br>Dipanggil di [`MaterialController.php:104,138`](../app/Http/Controllers/MaterialController.php#L104) | `test_unenrolled_student_cannot_download_course_material` | **PASS (403)** |
-| **8** | **Kebocoran Tingkat Daftar**<br>`GET /submissions`<br>`GET /mata-kuliah` | Mahasiswa memanggil endpoint daftar tanpa filter dan melihat data seluruh angkatan. | Pelanggaran privasi akademik skala massal (*Mass Data Scraping*). | **Query-Level Scoping:**<br>Data disaring langsung di query SQL berdasarkan peran (`$user->courses()`, dsb). | [`CourseController.php:33-46`](../app/Http/Controllers/CourseController.php#L33-L46)<br>[`SubmissionController.php:33-37`](../app/Http/Controllers/SubmissionController.php#L33-L37) | `test_dosen_cannot_access_other_lecturers_course` | **PASS (403/Scoping)** |
-| **9** | **Eskalasi Hak Akses Profil**<br>`PUT /pengguna/{user}` | Pengguna biasa mengirim payload `role=admin` saat memperbarui profil mereka. | Eskalasi peran (*Privilege Escalation*) menjadi administrator. | **Form Request & Unfillable Role:**<br>Kolom `role` dikeluarkan dari `$fillable` model `User`, dan update hanya diizinkan untuk Admin. | [`User.php:23`](../app/Models/User.php#L23)<br>Diproteksi di [`UserController.php`](../app/Http/Controllers/UserController.php) | `test_role_is_not_mass_assignable_on_user` | **PASS (Protection)** |
+| **7** | **Unduh & Kelola Materi**<br>`GET /materi/{material}/download`<br>`DELETE /materi/{material}` | Mahasiswa dari luar kelas mengunduh materi berbayar/internal, atau mencoba menghapusnya. | Kebocoran hak cipta materi pembelajaran dan vandalisme data. | **MaterialPolicy Access Control:**<br>Unduh hanya jika terdaftar di MK. Hapus hanya jika Admin atau Dosen pengampu. | [`MaterialPolicy.php:33-40,65-72`](../app/Policies/MaterialPolicy.php#L33-L40)<br>Dipanggil di [`MaterialController.php:104,138`](../app/Http/Controllers/MaterialController.php#L104) | `test_unenrolled_student_cannot_download_course_material`,<br>`test_dosen_lain_dan_mahasiswa_dilarang_menghapus_materi` | **PASS (403)** |
+| **8** | **Kebocoran Tingkat Daftar**<br>`GET /submissions`<br>`GET /mata-kuliah` | Mahasiswa memanggil endpoint daftar tanpa filter dan melihat data seluruh angkatan. | Pelanggaran privasi akademik skala massal (*Mass Data Scraping*). | **Query-Level Scoping:**<br>Data disaring langsung di query SQL berdasarkan peran (`$user->courses()`, dsb). | [`CourseController.php:33-46`](../app/Http/Controllers/CourseController.php#L33-L46)<br>[`SubmissionController.php:33-37`](../app/Http/Controllers/SubmissionController.php#L33-L37) | `test_mahasiswa_hanya_melihat_mata_kuliah_yang_diikuti_di_web`,<br>`test_grades_recap_is_properly_scoped_by_role` | **PASS (200/Scoping)** |
+| **9** | **Eskalasi Hak Akses Profil**<br>`PUT /pengguna/{user}` | Pengguna biasa mengirim payload `role=admin` saat memperbarui profil mereka. | Eskalasi peran (*Privilege Escalation*) menjadi administrator. | **Form Request & Unfillable Role:**<br>Kolom `role` dikeluarkan dari `$fillable` model `User`, dan update hanya diizinkan untuk Admin. | [`User.php:23`](../app/Models/User.php#L23)<br>Diproteksi di [`UserController.php`](../app/Http/Controllers/UserController.php) | `test_role_is_not_mass_assignable_on_user`,<br>`test_non_admin_dilarang_eskalasi_role_lewat_http_update_pengguna` | **PASS (403 & Protection)** |
 
 ---
 
@@ -120,20 +120,26 @@ php artisan test --filter=AuthorizationWebTest
 **Hasil Pengujian:**
 ```text
    PASS  Tests\Feature\AuthorizationWebTest
-  ✓ student cannot view another student submission prevents idor (0.68s)
-  ✓ dosen cannot edit another dosen course                       (0.08s)
-  ✓ student cannot access create course page                     (0.06s)
-  ✓ student cannot grade submission                              (0.07s)
-  ✓ student cannot view draft assignment                         (0.08s)
-  ✓ non admin cannot access user management                      (0.07s)
-  ✓ admin and lecturer owner can enroll student to course        (0.09s)
-  ✓ other lecturer and student cannot enroll student             (0.07s)
-  ✓ role is not mass assignable on user                          (0.04s)
-  ✓ enrolled student can submit active assignment                (0.15s)
-  ✓ unenrolled student cannot submit assignment prevents idor    (0.09s)
-  ✓ non admin cannot delete course                               (0.07s)
+  ✓ student cannot view another student submission prevents idor (1.06s)
+  ✓ dosen cannot edit another dosen course                       (0.11s)
+  ✓ student cannot access create course page                     (0.07s)
+  ✓ student cannot grade submission                              (0.09s)
+  ✓ student cannot view draft assignment                         (0.15s)
+  ✓ non admin cannot access user management                      (0.12s)
+  ✓ admin and lecturer owner can enroll student to course        (0.14s)
+  ✓ other lecturer and student cannot enroll student             (0.09s)
+  ✓ role is not mass assignable on user                          (0.05s)
+  ✓ enrolled student can submit active assignment                (0.18s)
+  ✓ unenrolled student cannot submit assignment prevents idor    (0.08s)
+  ✓ non admin cannot delete course                               (0.08s)
+  ✓ dosen dilarang membuat mata kuliah                           (0.12s)
+  ✓ mahasiswa hanya melihat mata kuliah yang diikuti di web      (0.10s)
+  ✓ mahasiswa dapat membuka halaman rekap nilai tanpa lazy loading error (0.11s)
+  ✓ dosen lain dilarang menilai submission via web               (0.07s)
+  ✓ mahasiswa tidak terdaftar dilarang melihat detail mata kuliah web (0.07s)
+  ✓ non admin dilarang eskalasi role lewat http update pengguna  (0.10s)
 
-  Tests:    12 passed (23 assertions)
+  Tests:    18 passed (38 assertions)
 ```
 
 Skrip bash otomatis juga disediakan pada [`scripts/test-authz.sh`](../scripts/test-authz.sh) yang dapat dijalankan langsung di terminal Linux/Git Bash untuk mendemonstrasikan respon HTTP `403 Forbidden` pada setiap percobaan penembusan.

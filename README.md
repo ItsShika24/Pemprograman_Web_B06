@@ -44,7 +44,7 @@ Ikuti langkah-langkah berikut untuk menjalankan aplikasi secara lokal:
 
 ```bash
 # 1. Clone repositori
-git clone https://github.com/aidilsaputrakirsan/kampuslms-kelompok-06.git
+git clone https://github.com/ItsShika24/kampuslms-kelompok-06.git
 cd kampuslms-kelompok-06
 
 # 2. Pasang dependensi PHP (Composer)
@@ -96,7 +96,7 @@ Seluruh akun demo telah dibuat secara otomatis saat menjalankan `php artisan mig
 
 ---
 
-## 📌 Fitur Utama yang Telah Diimplementasikan (Minggu 1 – 8 / M1 & M2)
+## 📌 Fitur Utama yang Telah Diimplementasikan (Minggu 1 – 15)
 
 1. **Autentikasi & Manajemen Sesi:**
    - Multi-role login (Admin, Dosen, Mahasiswa) dengan dashboard yang disesuaikan untuk tiap peran.
@@ -134,6 +134,28 @@ Seluruh akun demo telah dibuat secara otomatis saat menjalankan `php artisan mig
    - **Mitigasi IDOR Notifikasi:** Penandaan notifikasi dibaca dibatasi ketat pada kepemilikan record pengguna login (`$request->user()->notifications()->findOrFail($id)`).
    - Lonceng notifikasi di navbar dengan indikator badge counter belum dibaca dan auto-polling berkala setiap 30 detik.
    - Ketahanan antrean: konfigurasi `$tries = 3`, `$backoff = 10`, serta pencatatan log error otomatis jika job gagal via method `failed()`.
+
+7. **Unggahan Berkas Privat & Pembersihan Fisik (Minggu 9):**
+   - Penyimpanan berkas materi ajar dan pengumpulan tugas pada disk privat (`storage/app/private`), bukan disk `public`.
+   - Validasi ekstensi, tipe MIME riil, dan batas ukuran berkas, serta unduhan terproteksi `Gate::authorize()`.
+   - Penghapusan otomatis berkas fisik saat record dihapus maupun saat penghapusan berantai (*cascade*) melalui model events.
+
+8. **Optimisasi Performa, Cache, & Indeks Database (Minggu 11):**
+   - Pencegahan N+1 query global (`Model::preventLazyLoading()`), nested eager loading, dan lookup map $O(1)$ pada matriks rekap nilai.
+   - Penambahan indeks performa database serta caching statistik dashboard (TTL 10 menit) beserta cache invalidation otomatis.
+   - Dokumentasi pengukuran sebelum/sesudah dan analisis `EXPLAIN` pada [`docs/performa.md`](docs/performa.md).
+
+9. **Deployment Produksi & Containerization (Minggu 12):**
+   - Konfigurasi produksi `Dockerfile`, Apache/Nginx, Supervisor queue worker daemon, serta skrip otomasi deployment [`deploy.sh`](deploy.sh).
+   - Pemisahan kredensial produksi dengan [`DemoAccountSeeder`](database/seeders/DemoAccountSeeder.php) dan dokumentasi deployment di [`docs/deployment.md`](docs/deployment.md).
+
+10. **Fitur Diferensiasi #7 — Pengumuman Mata Kuliah & Broadcast Notifikasi:**
+    - Tabel terpisah `announcements` (di luar skema inti Spesifikasi §4) lengkap dengan [`AnnouncementPolicy`](app/Policies/AnnouncementPolicy.php).
+    - Dosen pengampu dapat membuat dan menyematkan (*pin*) pengumuman kelas yang otomatis menyiarkan `NewAnnouncementNotification` via queue ke seluruh mahasiswa terdaftar.
+
+11. **Rangkaian Pengujian Otomatis & Investigasi Bug (Minggu 14–15):**
+    - 120+ pengujian unit dan feature test (cakupan jalur sukses, penolakan 403/401, validasi, `Storage::fake()`, dan `Notification::fake()`).
+    - Dokumentasi studi kasus investigasi bug sistematis pada [`docs/debugging.md`](docs/debugging.md).
 
 ---
 
@@ -177,7 +199,11 @@ bash scripts/test-api.sh
 
 ## 📂 Struktur Berkas & Dokumentasi
 
-- [`docs/keamanan.md`](docs/keamanan.md) : Dokumentasi arsitektur keamanan, matriks titik rawan IDOR, dan panduan jawaban interview UTS.
 - [`docs/api.md`](docs/api.md) : Kontrak dan dokumentasi teknis RESTful API v1.
-- [`scripts/`](scripts/) : Skrip pengujian otomatis cURL (`test-api.sh` & `test-authz.sh`).
-- [`docs/Minggu1/`](docs/Minggu1/) s/d [`docs/Minggu7/`](docs/Minggu7/) : Laporan berkala pelaksanaan praktikum READ-BREAK-FIX tiap anggota.
+- [`docs/keamanan.md`](docs/keamanan.md) : Dokumentasi arsitektur keamanan, matriks titik rawan IDOR, dan pemetaan pengujian otomatis.
+- [`docs/performa.md`](docs/performa.md) : Pengukuran jumlah kueri sebelum/sesudah optimisasi, caching, dan analisis `EXPLAIN`.
+- [`docs/deployment.md`](docs/deployment.md) : Panduan setup server produksi, konfigurasi Supervisor/Nginx, serta catatan kendala.
+- [`docs/debugging.md`](docs/debugging.md) : Dokumentasi investigasi sistematis 3 studi kasus bug nyata proyek.
+- `docs/integrasi.md` : Hasil uji alur penuh di server produksi *(akan dilengkapi pada tahap integrasi akhir)*.
+- [`scripts/`](scripts/) : Skrip pengujian otomatis cURL (`test-api.sh` & `test-authz.sh`) dan konfigurasi server.
+- [`docs/Minggu1/`](docs/Minggu1/) s/d [`docs/Minggu15/`](docs/Minggu15/) : Laporan berkala pelaksanaan praktikum tiap anggota.
