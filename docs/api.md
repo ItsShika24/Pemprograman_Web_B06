@@ -283,11 +283,13 @@ curl -X GET http://localhost/api/v1/courses/1 \
 
 #### `GET /courses/{id}/materials`
 - **Akses:** Terautentikasi + Scope
-- **Deskripsi:** Mengambil seluruh materi pembelajaran untuk mata kuliah tertentu.
+- **Query Parameter:**
+  - `page` (integer, optional): Nomor halaman pagination (15 item/halaman).
+- **Deskripsi:** Mengambil daftar materi pembelajaran untuk mata kuliah tertentu dengan paginasi.
 
 **Contoh Request:**
 ```bash
-curl -X GET http://localhost/api/v1/courses/1/materials \
+curl -X GET "http://localhost/api/v1/courses/1/materials?page=1" \
   -H "Accept: application/json" \
   -H "Authorization: Bearer <TOKEN>"
 ```
@@ -303,7 +305,6 @@ curl -X GET http://localhost/api/v1/courses/1/materials \
       "title": "Materi Pertemuan 1: Pengantar SI",
       "description": "Slide pengantar konsep enterprise information system",
       "type": "file",
-      "file_path": "materials/pertemuan_1.pdf",
       "original_name": "pertemuan_1.pdf",
       "file_size": 204800,
       "mime_type": "application/pdf",
@@ -317,7 +318,12 @@ curl -X GET http://localhost/api/v1/courses/1/materials \
       },
       "created_at": "2026-09-14T10:00:00+00:00"
     }
-  ]
+  ],
+  "meta": {
+    "current_page": 1,
+    "last_page": 1,
+    "total": 1
+  }
 }
 ```
 
@@ -381,7 +387,7 @@ curl -X GET "http://localhost/api/v1/courses/1/assignments?status=published&page
 - **Parameter Body:**
   - `course_id` (integer, required)
   - `title` (string, required, max:255)
-  - `instructions` (string, required)
+  - `instructions` (string, nullable/optional)
   - `due_at` (datetime string, required)
   - `max_score` (numeric, optional, default: 100)
   - `allow_late` (boolean, optional, default: true)
@@ -503,7 +509,6 @@ curl -X GET http://localhost/api/v1/assignments/1/submissions \
       "id": 1,
       "assignment_id": 1,
       "user_id": 5,
-      "file_path": "submissions/laporan_tugas.pdf",
       "original_name": "laporan_tugas.pdf",
       "file_size": 1048576,
       "note": "Catatan tugas",
@@ -559,7 +564,6 @@ curl -X POST http://localhost/api/v1/assignments/1/submissions \
     "id": 101,
     "assignment_id": 1,
     "user_id": 5,
-    "file_path": "submissions/abcxyz123.pdf",
     "original_name": "laporan.pdf",
     "file_size": 524288,
     "note": "Tugas pengantar SI pertemuan 1",
@@ -652,7 +656,7 @@ curl -X GET http://localhost/api/v1/notifications \
   "data": [
     {
       "id": "99d912e0-3d41-497e-8c90-e895dab87e22",
-      "type": "App\\Notifications\\AssignmentCreated",
+      "type": "App\\Notifications\\NewAssignmentNotification",
       "data": {
         "message": "Tugas baru telah ditambahkan pada SI101"
       },

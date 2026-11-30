@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------
@@ -133,5 +133,11 @@ return [
     */
 
     'demo_password' => env('DEMO_PASSWORD', 'ChangeMe@Prod2025!'),
+
+    'demo_passwords' => [
+        'admin' => env('DEMO_ADMIN_PASSWORD', 'KampusLMS@Admin2026!'),
+        'dosen' => env('DEMO_DOSEN_PASSWORD', 'KampusLMS@Dosen2026!'),
+        'mahasiswa' => env('DEMO_MAHASISWA_PASSWORD', 'KampusLMS@Mhs2026!'),
+    ],
 
 ];

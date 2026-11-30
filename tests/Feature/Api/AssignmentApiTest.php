@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Api;
 
+use App\Events\AssignmentPublished;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Event;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -182,5 +184,44 @@ class AssignmentApiTest extends TestCase
 
         $response->assertStatus(403)
             ->assertJson(['message' => 'Anda tidak memiliki akses ke sumber daya ini.']);
+    }
+
+    public function test_creating_or_publishing_assignment_dispatches_assignment_published_event(): void
+    {
+        Event::fake([AssignmentPublished::class]);
+
+        $dosen = User::factory()->dosen()->create();
+        $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
+
+        Sanctum::actingAs($dosen, ['*']);
+
+        // Create with nullable instructions & published status -> dispatches event
+        $createResponse = $this->postJson('/api/v1/assignments', [
+            'course_id' => $course->id,
+            'title'     => 'Tugas Tanpa Instruksi Awal',
+            'due_at'    => now()->addDays(5)->toDateTimeString(),
+            'status'    => 'published',
+        ]);
+
+        $createResponse->assertStatus(201);
+        Event::assertDispatched(AssignmentPublished::class, 1);
+
+        // Create draft -> does not dispatch, then update to active -> dispatches event
+        $draftResponse = $this->postJson('/api/v1/assignments', [
+            'course_id' => $course->id,
+            'title'     => 'Tugas Draft',
+            'due_at'    => now()->addDays(5)->toDateTimeString(),
+            'status'    => 'draft',
+        ]);
+
+        $draftResponse->assertStatus(201);
+        Event::assertDispatched(AssignmentPublished::class, 1);
+
+        $draftId = $draftResponse->json('data.id');
+        $this->putJson("/api/v1/assignments/{$draftId}", [
+            'status' => 'active',
+        ])->assertStatus(200);
+
+        Event::assertDispatched(AssignmentPublished::class, 2);
     }
 }

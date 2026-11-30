@@ -18,7 +18,11 @@ class DemoAccountSeeder extends Seeder
 {
     public function run(): void
     {
-        $password = config('app.demo_password', 'ChangeMe@Prod2025!');
+        $passwords = config('app.demo_passwords', [
+            'admin'     => 'KampusLMS@Admin2026!',
+            'dosen'     => 'KampusLMS@Dosen2026!',
+            'mahasiswa' => 'KampusLMS@Mhs2026!',
+        ]);
 
         $accounts = [
             [
@@ -42,6 +46,7 @@ class DemoAccountSeeder extends Seeder
         ];
 
         foreach ($accounts as $account) {
+            $password = $passwords[$account['role']] ?? config('app.demo_password', 'KampusLMS@Mhs2026!');
             $user = User::where('email', $account['email'])->first();
 
             if ($user) {
@@ -65,6 +70,6 @@ class DemoAccountSeeder extends Seeder
             }
         }
 
-        $this->command->warn('Ingat: ganti DEMO_PASSWORD di .env produksi setelah deployment!');
+        $this->command->warn('Ingat: sesuaikan DEMO_ADMIN_PASSWORD, DEMO_DOSEN_PASSWORD, dan DEMO_MAHASISWA_PASSWORD di .env produksi bila diperlukan!');
     }
 }

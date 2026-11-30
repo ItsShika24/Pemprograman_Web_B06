@@ -59,7 +59,7 @@ class CourseController extends Controller
             ->with('uploader')
             ->orderBy('week_number')
             ->latest('id')
-            ->get();
+            ->paginate(15);
 
         return MaterialResource::collection($materials);
     }

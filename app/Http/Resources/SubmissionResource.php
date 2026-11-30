@@ -18,7 +18,6 @@ class SubmissionResource extends JsonResource
             'id'            => $this->id,
             'assignment_id' => $this->assignment_id,
             'user_id'       => $this->user_id,
-            'file_path'     => $this->file_path,
             'original_name' => $this->original_name,
             'file_size'     => $this->file_size,
             'note'          => $this->note,
