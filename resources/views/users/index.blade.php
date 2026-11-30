@@ -84,7 +84,7 @@
                         name="role"
                         class="w-full py-2.5 px-3 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 shadow-2xs"
                     >
-                        <option value="">Semua Role</option>
+                        <option value="">Semua Peran</option>
                         <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin</option>
                         <option value="dosen" {{ request('role') === 'dosen' ? 'selected' : '' }}>Dosen</option>
                         <option value="mahasiswa" {{ request('role') === 'mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
@@ -133,78 +133,103 @@
                 @endif
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        <tr>
-                            <th class="px-6 py-3.5 text-left">Nama</th>
-                            <th class="px-6 py-3.5 text-left">Email</th>
-                            <th class="px-6 py-3.5 text-left">NIM / NIP</th>
-                            <th class="px-6 py-3.5 text-center">Peran</th>
-                            <th class="px-6 py-3.5 text-right whitespace-nowrap">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse ($users as $user)
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="px-6 py-4 font-bold text-slate-900">
-                                    {{ $user->name }}
-                                </td>
-                                <td class="px-6 py-4 text-slate-600 text-xs font-mono">
-                                    {{ $user->email }}
-                                </td>
-                                <td class="px-6 py-4 text-slate-500 text-xs font-mono">
-                                    {{ $user->nim_nip ?? '—' }}
-                                </td>
-                                <td class="px-6 py-4 text-center">
-                                    @php
-                                        $roleBadges = [
-                                            'admin'     => 'bg-rose-50 text-rose-700 border-rose-200',
-                                            'dosen'     => 'bg-amber-50 text-amber-700 border-amber-200',
-                                            'mahasiswa' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                                        ];
-                                    @endphp
-                                    <span class="inline-flex px-2.5 py-1 rounded-full border text-xs font-bold {{ $roleBadges[$user->role] ?? 'bg-slate-50 text-slate-700' }}">
-                                        {{ ucfirst($user->role) }}
-                                    </span>
-                                </td>
-                                <td class="px-6 py-4 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center justify-end gap-1.5 flex-nowrap">
-                                        <a href="{{ route('pengguna.edit', $user->id) }}"
-                                           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 font-semibold text-xs hover:bg-amber-100 transition border border-amber-200 whitespace-nowrap shrink-0">
-                                            <span class="material-symbols-outlined text-[14px]">edit</span>
-                                            Edit
-                                        </a>
-
-                                        <form action="{{ route('pengguna.destroy', $user->id) }}"
-                                              method="POST"
-                                              class="inline-flex shrink-0"
-                                              onsubmit="return confirm('Apakah kamu yakin ingin menghapus akun pengguna ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 font-semibold text-xs hover:bg-rose-100 transition border border-rose-200 whitespace-nowrap shrink-0">
-                                                <span class="material-symbols-outlined text-[14px]">delete</span>
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
+            @if ($users->isEmpty())
+                <div class="p-12 sm:p-16 text-center text-slate-400">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <span class="material-symbols-outlined text-3xl">
+                            {{ (request('q') || request('role')) ? 'person_off' : 'group_off' }}
+                        </span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-700">
+                        {{ (request('q') || request('role')) ? 'Tidak ada pengguna yang cocok' : 'Belum ada pengguna terdaftar' }}
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                        @if (request('q') || request('role'))
+                            Coba ubah kata kunci pencarian atau atur ulang filter peran yang dipilih.
+                        @else
+                            Belum ada akun pengguna terdaftar di dalam sistem.
+                        @endif
+                    </p>
+                    <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+                        @if (request('q') || request('role'))
+                            <a href="{{ route('pengguna.index') }}"
+                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                                <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                                Atur Ulang Filter
+                            </a>
+                        @elseif (session('demo_role') === 'admin' || auth()->user()?->role === 'admin')
+                            <a href="{{ route('pengguna.create') }}"
+                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition shadow-sm">
+                                <span class="material-symbols-outlined text-[16px]">person_add</span>
+                                Tambah Pengguna
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                             <tr>
-                                <td colspan="5" class="px-6 py-12 text-center text-slate-500">
-                                    <div class="flex flex-col items-center justify-center gap-2">
-                                        <span class="material-symbols-outlined text-4xl text-slate-300">person_off</span>
-                                        <p class="font-bold text-slate-700 text-sm">Tidak ada pengguna yang cocok</p>
-                                        <p class="text-xs text-slate-400">Coba ubah kata kunci atau reset filter pencarian.</p>
-                                    </div>
-                                </td>
+                                <th class="px-6 py-3.5 text-left">Nama</th>
+                                <th class="px-6 py-3.5 text-left">Email</th>
+                                <th class="px-6 py-3.5 text-left">NIM / NIP</th>
+                                <th class="px-6 py-3.5 text-center">Peran</th>
+                                <th class="px-6 py-3.5 text-right whitespace-nowrap">Aksi</th>
                             </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach ($users as $user)
+                                <tr class="hover:bg-slate-50/80 transition-colors">
+                                    <td class="px-6 py-4 font-bold text-slate-900 break-words max-w-xs">
+                                        {{ $user->name }}
+                                    </td>
+                                    <td class="px-6 py-4 text-slate-600 text-xs font-mono break-all">
+                                        {{ $user->email }}
+                                    </td>
+                                    <td class="px-6 py-4 text-slate-500 text-xs font-mono whitespace-nowrap">
+                                        {{ $user->nim_nip ?? '—' }}
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        @php
+                                            $roleBadges = [
+                                                'admin'     => 'bg-rose-50 text-rose-700 border-rose-200',
+                                                'dosen'     => 'bg-amber-50 text-amber-700 border-amber-200',
+                                                'mahasiswa' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                                            ];
+                                        @endphp
+                                        <span class="inline-flex px-2.5 py-1 rounded-full border text-xs font-bold {{ $roleBadges[$user->role] ?? 'bg-slate-50 text-slate-700' }}">
+                                            {{ ucfirst($user->role) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-end gap-1.5 flex-nowrap">
+                                            <a href="{{ route('pengguna.edit', $user->id) }}"
+                                               class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 font-semibold text-xs hover:bg-amber-100 transition border border-amber-200 whitespace-nowrap shrink-0">
+                                                <span class="material-symbols-outlined text-[14px]">edit</span>
+                                                Edit
+                                            </a>
+
+                                            <form action="{{ route('pengguna.destroy', $user->id) }}"
+                                                  method="POST"
+                                                  class="inline-flex shrink-0"
+                                                  onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun pengguna ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 font-semibold text-xs hover:bg-rose-100 transition border border-rose-200 whitespace-nowrap shrink-0">
+                                                    <span class="material-symbols-outlined text-[14px]">delete</span>
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
 
             {{-- Pagination --}}
             @if ($users->hasPages())

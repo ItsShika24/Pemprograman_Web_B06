@@ -83,10 +83,14 @@
                     <select id="status" name="status"
                             class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm
                                    focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
-                        <option value="draft"  {{ old('status', $assignment->status) === 'draft'  ? 'selected' : '' }}>Draft</option>
-                        <option value="active" {{ old('status', $assignment->status) === 'active' ? 'selected' : '' }}>Aktif</option>
-                        <option value="closed" {{ old('status', $assignment->status) === 'closed' ? 'selected' : '' }}>Ditutup</option>
+                        <option value="draft"     {{ old('status', $assignment->status) === 'draft'     ? 'selected' : '' }}>Draft</option>
+                        <option value="active"    {{ old('status', $assignment->status) === 'active'    ? 'selected' : '' }}>Aktif</option>
+                        <option value="published" {{ old('status', $assignment->status) === 'published' ? 'selected' : '' }}>Dipublikasikan</option>
+                        <option value="closed"    {{ old('status', $assignment->status) === 'closed'    ? 'selected' : '' }}>Ditutup</option>
                     </select>
+                    @error('status')
+                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="flex items-end pb-1">
                     <label class="flex items-center gap-3 cursor-pointer">

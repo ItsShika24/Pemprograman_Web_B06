@@ -36,7 +36,7 @@
         </div>
 
         {{-- Filter Tab Capsule --}}
-        <div class="inline-flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl text-xs font-semibold">
+        <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl text-xs font-semibold max-w-full">
             <a href="{{ route('notifications.index', ['filter' => 'all']) }}"
                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl transition {{ $filter !== 'unread' ? 'bg-white text-indigo-700 shadow-sm font-bold' : 'text-slate-600 hover:text-slate-900' }}">
                 Semua Notifikasi
@@ -57,7 +57,41 @@
         </div>
 
         {{-- Daftar Notifikasi --}}
-        @if ($notifications->count() > 0)
+        @if ($notifications->isEmpty())
+            {{-- State Kosong --}}
+            <div class="p-12 sm:p-16 text-center bg-white rounded-3xl border border-slate-200/80 space-y-3">
+                <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                    <span class="material-symbols-outlined text-3xl">
+                        {{ $filter === 'unread' ? 'mark_email_read' : 'notifications_off' }}
+                    </span>
+                </div>
+                <h3 class="text-base font-bold text-slate-800">
+                    {{ $filter === 'unread' ? 'Tidak Ada Notifikasi Belum Dibaca' : 'Belum Ada Notifikasi' }}
+                </h3>
+                <p class="text-xs text-slate-400 max-w-sm mx-auto">
+                    @if ($filter === 'unread')
+                        Seluruh notifikasi telah Anda baca. Anda dapat meninjau riwayat notifikasi pada tab semua notifikasi.
+                    @else
+                        Anda belum memiliki notifikasi perkuliahan. Notifikasi akan otomatis muncul ketika dosen mempublikasikan tugas, pengumuman, atau memberikan nilai.
+                    @endif
+                </p>
+                <div class="pt-2">
+                    @if ($filter === 'unread')
+                        <a href="{{ route('notifications.index', ['filter' => 'all']) }}"
+                           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                            <span class="material-symbols-outlined text-[16px]">notifications</span>
+                            Lihat Semua Notifikasi
+                        </a>
+                    @else
+                        <a href="{{ route('mata-kuliah.index') }}"
+                           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition shadow-sm">
+                            <span class="material-symbols-outlined text-[16px]">menu_book</span>
+                            Jelajahi Mata Kuliah
+                        </a>
+                    @endif
+                </div>
+            </div>
+        @else
             <div class="space-y-3">
                 @foreach ($notifications as $notification)
                     @php
@@ -77,25 +111,32 @@
                         } elseif (!empty($data['submission_id'])) {
                             $url = route('submissions.show', $data['submission_id'], false);
                         }
+
+                        $iconBoxClass = match ($type) {
+                            'grade_submitted' => 'bg-emerald-100 text-emerald-700',
+                            'announcement_created' => 'bg-amber-100 text-amber-700',
+                            default => 'bg-indigo-100 text-indigo-700',
+                        };
+                        $iconName = match ($type) {
+                            'grade_submitted' => 'verified',
+                            'announcement_created' => 'campaign',
+                            default => 'assignment',
+                        };
                     @endphp
 
-                    <div class="p-5 rounded-2xl border transition duration-150 {{ $isUnread ? 'bg-indigo-50/40 border-indigo-200/80 shadow-sm' : 'bg-white border-slate-200/80' }}">
-                        <div class="flex items-start justify-between gap-4">
-                            <div class="flex items-start gap-3.5">
+                    <div class="p-4 sm:p-5 rounded-2xl border transition duration-150 {{ $isUnread ? 'bg-indigo-50/40 border-indigo-200/80 shadow-sm' : 'bg-white border-slate-200/80' }}">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <div class="flex items-start gap-3.5 min-w-0 flex-1">
                                 {{-- Ikon Jenis Notifikasi --}}
-                                <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 {{ $type === 'grade_submitted' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700' }}">
-                                    @if ($type === 'grade_submitted')
-                                        <span class="material-symbols-outlined text-[20px]">verified</span>
-                                    @else
-                                        <span class="material-symbols-outlined text-[20px]">assignment</span>
-                                    @endif
+                                <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 {{ $iconBoxClass }}">
+                                    <span class="material-symbols-outlined text-[20px]">{{ $iconName }}</span>
                                 </div>
 
                                 {{-- Teks Konten --}}
-                                <div class="space-y-1">
+                                <div class="space-y-1 min-w-0 flex-1">
                                     <div class="flex items-center gap-2 flex-wrap">
                                         @if (!empty($data['course_name']))
-                                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 break-words max-w-full">
                                                 {{ $data['course_name'] }}
                                             </span>
                                         @endif
@@ -109,11 +150,11 @@
                                         </span>
                                     </div>
 
-                                    <p class="text-sm font-bold text-slate-900">
+                                    <p class="text-sm font-bold text-slate-900 break-words">
                                         {{ $data['title'] ?? ($data['assignment_title'] ?? 'Pemberitahuan Sistem') }}
                                     </p>
 
-                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                    <p class="text-xs text-slate-600 leading-relaxed break-words">
                                         {{ $data['message'] ?? 'Ada pembaruan pada aktivitas perkuliahan Anda.' }}
                                     </p>
 
@@ -127,10 +168,10 @@
                             </div>
 
                             {{-- Aksi / Tombol --}}
-                            <div class="flex items-center gap-1.5 shrink-0">
+                            <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-start">
                                 @if ($url)
                                     <a href="{{ $url }}"
-                                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap">
                                         <span>Buka</span>
                                         <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
                                     </a>
@@ -156,23 +197,6 @@
                         {{ $notifications->links() }}
                     </div>
                 @endif
-            </div>
-        @else
-            {{-- State Kosong --}}
-            <div class="p-16 text-center bg-white rounded-3xl border border-slate-200/80 space-y-3">
-                <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-                    <span class="material-symbols-outlined text-3xl">notifications_off</span>
-                </div>
-                <h3 class="text-base font-bold text-slate-800">
-                    Belum Ada Notifikasi
-                </h3>
-                <p class="text-xs text-slate-400 max-w-sm mx-auto">
-                    @if ($filter === 'unread')
-                        Seluruh notifikasi telah Anda baca.
-                    @else
-                        Anda belum memiliki notifikasi perkuliahan. Notifikasi akan otomatis muncul ketika dosen mempublikasikan tugas atau memberikan nilai.
-                    @endif
-                </p>
             </div>
         @endif
 

@@ -45,7 +45,7 @@ class AssignmentController extends Controller
             'due_at' => ['required', 'date'],
             'max_score' => ['required', 'numeric', 'min:1', 'max:1000'],
             'allow_late' => ['nullable', 'boolean'],
-            'status' => ['required', 'in:draft,active,closed'],
+            'status' => ['required', 'in:draft,published,active,closed'],
         ]);
 
         $validated['allow_late'] = $request->boolean('allow_late');
@@ -61,8 +61,8 @@ class AssignmentController extends Controller
             'status' => $validated['status'],
         ]);
 
-        // MINGGU 10: Dispatch event saat tugas diterbitkan (status active)
-        if ($assignment->status === 'active') {
+        // MINGGU 10: Dispatch event saat tugas diterbitkan (status active / published)
+        if (in_array($assignment->status, ['active', 'published'], true)) {
             AssignmentPublished::dispatch($assignment);
         }
 
@@ -119,6 +119,7 @@ class AssignmentController extends Controller
 
         // Jika Dosen pengampu atau Admin, muat daftar seluruh pengumpulan mahasiswa untuk tugas ini
         $allSubmissions = collect();
+        $unsubmittedStudents = collect();
         $gradedCount = 0;
         $ungradedCount = 0;
 
@@ -131,9 +132,20 @@ class AssignmentController extends Controller
             // 2. Hitung statistik dinilai & belum dinilai sekali saja agar tidak berulang di view Blade
             $gradedCount = $allSubmissions->whereNotNull('grade')->count();
             $ungradedCount = $allSubmissions->count() - $gradedCount;
+
+            // 3. Mahasiswa terdaftar di mata kuliah yang belum mengumpulkan tugas (1 query tanpa N+1)
+            $submittedStudentIds = $allSubmissions->pluck('user_id')->unique()->all();
+            $unsubmittedStudents = $assignment->course
+                ? $assignment->course->students()
+                    ->where('users.role', 'mahasiswa')
+                    ->when(! empty($submittedStudentIds), fn ($q) => $q->whereNotIn('users.id', $submittedStudentIds))
+                    ->select('users.id', 'users.name', 'users.nim_nip', 'users.email')
+                    ->orderBy('users.name')
+                    ->get()
+                : collect();
         }
 
-        return view('assignments.show', compact('assignment', 'mahasiswa', 'submission', 'allSubmissions', 'gradedCount', 'ungradedCount'));
+        return view('assignments.show', compact('assignment', 'mahasiswa', 'submission', 'allSubmissions', 'unsubmittedStudents', 'gradedCount', 'ungradedCount'));
     }
 
     /**
@@ -232,7 +244,7 @@ class AssignmentController extends Controller
             'due_at' => ['required', 'date'],
             'max_score' => ['required', 'numeric', 'min:1', 'max:1000'],
             'allow_late' => ['nullable', 'boolean'],
-            'status' => ['required', 'in:draft,active,closed'],
+            'status' => ['required', 'in:draft,published,active,closed'],
         ]);
 
         $wasDraft = $assignment->status === 'draft';
@@ -247,7 +259,7 @@ class AssignmentController extends Controller
         ]);
 
         // MINGGU 10: Dispatch event jika tugas baru diaktifkan dari draft
-        if ($wasDraft && $assignment->status === 'active') {
+        if ($wasDraft && in_array($assignment->status, ['active', 'published'], true)) {
             AssignmentPublished::dispatch($assignment);
         }
 
