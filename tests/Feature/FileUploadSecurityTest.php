@@ -307,6 +307,38 @@ class FileUploadSecurityTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_dosen_lain_dan_mahasiswa_dilarang_menghapus_materi(): void
+    {
+        Storage::fake('local');
+        $lecturer = User::factory()->dosen()->create();
+        $otherLecturer = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+
+        $material = Material::create([
+            'course_id' => $course->id,
+            'uploaded_by' => $lecturer->id,
+            'title' => 'Materi Terlindungi',
+            'type' => 'file',
+            'file_path' => 'materials/protected.pdf',
+            'original_name' => 'protected.pdf',
+        ]);
+        Storage::disk('local')->put($material->file_path, "%PDF-1.4\nMateri aman.");
+
+        $this->actingAs($otherLecturer)
+            ->delete(route('materi.destroy', $material))
+            ->assertForbidden();
+
+        $this->actingAs($student)
+            ->delete(route('materi.destroy', $material))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('materials', ['id' => $material->id]);
+        Storage::disk('local')->assertExists($material->file_path);
+    }
+
     private function createEnrolledAssignment(): array
     {
         $lecturer = User::factory()->dosen()->create();

@@ -40,8 +40,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 });
 
-// Logout (Mendukung POST dari form dan GET sebagai fallback)
-Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
+// Logout (Khusus POST untuk mencegah CSRF logout via tautan GET)
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 
 // ==================== ROUTE TERAUTENTIKASI (AUTH) ====================

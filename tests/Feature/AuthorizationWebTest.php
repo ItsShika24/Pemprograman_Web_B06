@@ -314,4 +314,69 @@ class AuthorizationWebTest extends TestCase
             ->assertSee('Rekayasa Keamanan Web')
             ->assertSee('Dosen Pengampu Rekap');
     }
+
+    public function test_dosen_lain_dilarang_menilai_submission_via_web(): void
+    {
+        $dosen1 = User::factory()->dosen()->create();
+        $dosen2 = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+
+        $course = Course::factory()->create(['lecturer_id' => $dosen1->id]);
+        $assignment = Assignment::factory()->create([
+            'course_id'  => $course->id,
+            'created_by' => $dosen1->id,
+        ]);
+        $submission = Submission::factory()->create([
+            'assignment_id' => $assignment->id,
+            'user_id'       => $student->id,
+        ]);
+
+        $this->actingAs($dosen2)
+            ->post(route('submissions.grade', $submission), [
+                'score'    => 85,
+                'feedback' => 'Bukan dosen pengampu',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('grades', [
+            'submission_id' => $submission->id,
+        ]);
+    }
+
+    public function test_mahasiswa_tidak_terdaftar_dilarang_melihat_detail_mata_kuliah_web(): void
+    {
+        $dosen = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
+
+        $this->actingAs($student)
+            ->get(route('mata-kuliah.show', $course))
+            ->assertForbidden();
+    }
+
+    public function test_non_admin_dilarang_eskalasi_role_lewat_http_update_pengguna(): void
+    {
+        $dosen = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+
+        $payload = [
+            'name'    => 'Privilege Escalation Attempt',
+            'email'   => $student->email,
+            'nim_nip' => $student->nim_nip,
+            'role'    => 'admin',
+        ];
+
+        $this->actingAs($student)
+            ->put(route('pengguna.update', $student), $payload)
+            ->assertForbidden();
+
+        $this->actingAs($dosen)
+            ->put(route('pengguna.update', $student), $payload)
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('users', [
+            'id'   => $student->id,
+            'role' => 'mahasiswa',
+        ]);
+    }
 }
