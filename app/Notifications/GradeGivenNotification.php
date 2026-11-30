@@ -39,6 +39,7 @@ class GradeGivenNotification extends Notification implements ShouldQueue
      */
     public function toDatabase(object $notifiable): array
     {
+        $this->submission->loadMissing('assignment.course');
         $assignment = $this->submission->assignment;
         $courseName = $assignment?->course?->name ?? 'Mata Kuliah';
         $assignmentTitle = $assignment?->title ?? 'Tugas';

@@ -19,8 +19,8 @@ class EnsureUserHasRole
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        // 1. Dukungan sinkronisasi simulasi demo role ke Laravel Auth Guard jika disetel eksplisit di session
-        if (! $request->user() && $request->hasSession() && $request->session()->has('demo_role')) {
+        // 1. Dukungan sinkronisasi simulasi demo role ke Laravel Auth Guard (khusus local/testing)
+        if (app()->environment(['local', 'testing']) && ! $request->user() && $request->hasSession() && $request->session()->has('demo_role')) {
             $demoRole = $request->session()->get('demo_role');
             $demoUser = User::where('role', $demoRole)->first();
             if ($demoUser) {

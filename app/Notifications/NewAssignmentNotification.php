@@ -34,6 +34,7 @@ class NewAssignmentNotification extends Notification implements ShouldQueue
      */
     public function toDatabase(object $notifiable): array
     {
+        $this->assignment->loadMissing('course');
         $courseName = $this->assignment->course?->name ?? 'Mata Kuliah';
         $dueAtFormatted = $this->assignment->due_at
             ? Carbon::parse($this->assignment->due_at)->translatedFormat('d M Y, H:i')
