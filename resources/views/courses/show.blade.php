@@ -1,6 +1,6 @@
 <x-layout title="{{ $course->name }}">
 
-    @php $role = session('demo_role', 'mahasiswa'); @endphp
+    @php $role = auth()->user()?->role ?? (app()->environment(['local', 'testing']) ? session('demo_role', 'mahasiswa') : 'mahasiswa'); @endphp
 
     <div class="space-y-6">
 
@@ -132,6 +132,19 @@
                     <span :class="tab === 'mahasiswa' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'"
                           class="text-[11px] px-2 py-0.5 rounded-full font-bold">
                         {{ $students->count() }}
+                    </span>
+                </button>
+
+                <button @click="setTab('pengumuman')"
+                        :class="tab === 'pengumuman'
+                            ? 'bg-indigo-600 text-white shadow-sm font-bold'
+                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-semibold'"
+                        class="px-4 py-2 rounded-xl text-xs transition flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[17px]">campaign</span>
+                    Pengumuman
+                    <span :class="tab === 'pengumuman' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'"
+                          class="text-[11px] px-2 py-0.5 rounded-full font-bold">
+                        {{ $announcements->count() }}
                     </span>
                 </button>
             </div>
@@ -470,7 +483,9 @@
                                             <th class="px-6 py-3.5">#</th>
                                             <th class="px-6 py-3.5">Nama Mahasiswa</th>
                                             <th class="px-6 py-3.5">NIM</th>
-                                            <th class="px-6 py-3.5">Email</th>
+                                            @if (in_array($role, ['admin', 'dosen']))
+                                                <th class="px-6 py-3.5">Email</th>
+                                            @endif
                                             <th class="px-6 py-3.5">Terdaftar Sejak</th>
                                             @can('update', $course)
                                                 <th class="px-6 py-3.5 text-right">Aksi</th>
@@ -494,9 +509,11 @@
                                                 <td class="px-6 py-4 font-mono text-xs text-slate-600 font-medium">
                                                     {{ $student->nim_nip ?? '—' }}
                                                 </td>
-                                                <td class="px-6 py-4 text-xs text-slate-500 font-mono">
-                                                    {{ $student->email }}
-                                                </td>
+                                                @if (in_array($role, ['admin', 'dosen']))
+                                                    <td class="px-6 py-4 text-xs text-slate-500 font-mono">
+                                                        {{ $student->email }}
+                                                    </td>
+                                                @endif
                                                 <td class="px-6 py-4 text-xs text-slate-500">
                                                     {{ $student->pivot->enrolled_at ? \Carbon\Carbon::parse($student->pivot->enrolled_at)->translatedFormat('d M Y') : '—' }}
                                                 </td>
@@ -520,6 +537,129 @@
                                         @endforeach
                                     </tbody>
                                 </table>
+                            </div>
+                        @endif
+                    </div>
+
+                </div>
+            </div>
+
+            {{-- ═══════════════ TAB 4: PENGUMUMAN MATA KULIAH ═══════════════ --}}
+            <div x-show="tab === 'pengumuman'" x-cloak>
+                <div class="space-y-6">
+
+                    @can('create', [\App\Models\Announcement::class, $course])
+                        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
+                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+                                <span class="material-symbols-outlined text-indigo-600">campaign</span>
+                                Buat Pengumuman Kelas
+                            </h2>
+                            <form method="POST" action="{{ route('pengumuman.store', $course->id) }}" class="space-y-4">
+                                @csrf
+                                <div>
+                                    <label for="announcement-title" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                        Judul Pengumuman
+                                    </label>
+                                    <input id="announcement-title"
+                                           type="text"
+                                           name="title"
+                                           value="{{ old('title') }}"
+                                           placeholder="Contoh: Jadwal Kuis & Penggantian Ruang Kuliah"
+                                           class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                                    @error('title')
+                                        <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label for="announcement-content" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                        Isi Pengumuman
+                                    </label>
+                                    <textarea id="announcement-content"
+                                              name="content"
+                                              rows="3"
+                                              placeholder="Tuliskan informasi penting untuk seluruh mahasiswa di kelas ini..."
+                                              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">{{ old('content') }}</textarea>
+                                    @error('content')
+                                        <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+                                        <input type="checkbox" name="is_pinned" value="1" {{ old('is_pinned') ? 'checked' : '' }}
+                                               class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                        <span>Sematkan di bagian atas (Pin)</span>
+                                    </label>
+
+                                    <button type="submit"
+                                            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition shadow-sm">
+                                        <span class="material-symbols-outlined text-[16px]">send</span>
+                                        Terbitkan &amp; Kirim Notifikasi
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    @endcan
+
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-6 py-5 border-b border-slate-200/80 flex items-center justify-between bg-white">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900">Papan Pengumuman Kelas</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    Informasi resmi dan pembaruan jadwal dari dosen pengampu mata kuliah.
+                                </p>
+                            </div>
+                        </div>
+
+                        @if ($announcements->isEmpty())
+                            <div class="p-12 text-center">
+                                <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">notifications_off</span>
+                                <p class="text-sm font-bold text-slate-700">Belum ada pengumuman</p>
+                                <p class="text-xs text-slate-400 mt-1">Pengumuman dari dosen pengampu akan tampil di sini.</p>
+                            </div>
+                        @else
+                            <div class="divide-y divide-slate-100">
+                                @foreach ($announcements as $announcement)
+                                    <div class="p-6 {{ $announcement->is_pinned ? 'bg-indigo-50/40' : 'bg-white' }}">
+                                        <div class="flex items-start justify-between gap-4">
+                                            <div class="space-y-1.5">
+                                                <div class="flex items-center gap-2 flex-wrap">
+                                                    @if ($announcement->is_pinned)
+                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold">
+                                                            <span class="material-symbols-outlined text-[13px]">push_pin</span>
+                                                            Disematkan
+                                                        </span>
+                                                    @endif
+                                                    <h3 class="text-sm font-bold text-slate-900">
+                                                        {{ $announcement->title }}
+                                                    </h3>
+                                                </div>
+                                                <p class="text-xs text-slate-500">
+                                                    Oleh <strong class="text-slate-700">{{ $announcement->author?->name ?? 'Dosen Pengampu' }}</strong>
+                                                    &bull; {{ $announcement->created_at?->translatedFormat('d M Y, H:i') }}
+                                                </p>
+                                                <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line pt-1">
+                                                    {{ $announcement->content }}
+                                                </p>
+                                            </div>
+
+                                            @can('delete', $announcement)
+                                                <form action="{{ route('pengumuman.destroy', $announcement->id) }}"
+                                                      method="POST"
+                                                      onsubmit="return confirm('Hapus pengumuman ini?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                            class="inline-flex items-center gap-1 text-xs text-rose-600 hover:text-rose-700 font-semibold px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 transition shrink-0">
+                                                        <span class="material-symbols-outlined text-[15px]">delete</span>
+                                                        Hapus
+                                                    </button>
+                                                </form>
+                                            @endcan
+                                        </div>
+                                    </div>
+                                @endforeach
                             </div>
                         @endif
                     </div>
