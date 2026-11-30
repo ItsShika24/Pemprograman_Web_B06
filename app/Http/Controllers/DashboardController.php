@@ -21,13 +21,19 @@ class DashboardController extends Controller
     {
         // Ambil pengguna yang terotentikasi nyata (Auth Guard Laravel)
         $activeUser = auth()->user();
-        if (!$activeUser) {
+        if (! $activeUser && app()->environment(['local', 'testing'])) {
             $role = session('demo_role', 'mahasiswa');
             $activeUser = User::where('role', $role)->first() ?? User::first();
         }
 
-        $role = $activeUser?->role ?? session('demo_role', 'mahasiswa');
-        session(['demo_role' => $role]);
+        if (! $activeUser) {
+            return redirect()->route('login');
+        }
+
+        $role = $activeUser->role;
+        if (app()->environment(['local', 'testing'])) {
+            session(['demo_role' => $role]);
+        }
 
         // Hitung statistik & data sesuai role
         $stats  = [];

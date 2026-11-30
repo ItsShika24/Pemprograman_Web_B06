@@ -252,4 +252,66 @@ class AuthorizationWebTest extends TestCase
         // Course should still exist in database
         $this->assertDatabaseHas('courses', ['id' => $course->id]);
     }
+
+    public function test_dosen_dilarang_membuat_mata_kuliah(): void
+    {
+        $dosen = User::factory()->dosen()->create();
+
+        $this->actingAs($dosen)
+            ->get(route('mata-kuliah.create'))
+            ->assertForbidden();
+
+        $this->actingAs($dosen)
+            ->post(route('mata-kuliah.store'), [
+                'code'        => 'ILG101',
+                'name'        => 'Mata Kuliah Ilegal',
+                'sks'         => 3,
+                'lecturer_id' => $dosen->id,
+                'status'      => 'active',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('courses', ['code' => 'ILG101']);
+    }
+
+    public function test_mahasiswa_hanya_melihat_mata_kuliah_yang_diikuti_di_web(): void
+    {
+        $dosen = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+
+        $enrolledCourse = Course::factory()->create([
+            'lecturer_id' => $dosen->id,
+            'name'        => 'MK Diikuti Mahasiswa XYZ',
+        ]);
+        $otherCourse = Course::factory()->create([
+            'lecturer_id' => $dosen->id,
+            'name'        => 'MK Rahasia Kelas Lain ABC',
+        ]);
+
+        $enrolledCourse->students()->attach($student->id, ['enrolled_at' => now()]);
+
+        $response = $this->actingAs($student)->get(route('mata-kuliah.index'));
+
+        $response->assertOk()
+            ->assertSee('MK Diikuti Mahasiswa XYZ')
+            ->assertDontSee('MK Rahasia Kelas Lain ABC');
+    }
+
+    public function test_mahasiswa_dapat_membuka_halaman_rekap_nilai_tanpa_lazy_loading_error(): void
+    {
+        $dosen = User::factory()->dosen()->create(['name' => 'Dosen Pengampu Rekap']);
+        $student = User::factory()->mahasiswa()->create();
+
+        $course = Course::factory()->create([
+            'lecturer_id' => $dosen->id,
+            'name'        => 'Rekayasa Keamanan Web',
+        ]);
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+
+        $response = $this->actingAs($student)->get(route('grades.index'));
+
+        $response->assertOk()
+            ->assertSee('Rekayasa Keamanan Web')
+            ->assertSee('Dosen Pengampu Rekap');
+    }
 }

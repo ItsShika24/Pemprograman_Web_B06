@@ -31,7 +31,8 @@ class SendGradeNotification implements ShouldQueue
     public function handle(GradeSubmitted $event): void
     {
         $submission = $event->submission;
-        $student = $submission->student ?? $submission->user;
+        $submission->loadMissing('student');
+        $student = $submission->student;
 
         if ($student) {
             $student->notify(new GradeGivenNotification($event->grade, $submission));

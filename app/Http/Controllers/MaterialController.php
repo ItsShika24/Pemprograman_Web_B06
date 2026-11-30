@@ -13,21 +13,6 @@ use RuntimeException;
 class MaterialController extends Controller
 {
     /**
-     * Memastikan auth guard tersinkronisasi jika menggunakan demo switcher.
-     */
-    protected function syncAuthUser(): ?User
-    {
-        if (! auth()->check() && session()->has('demo_role')) {
-            $demoUser = User::where('role', session('demo_role'))->first();
-            if ($demoUser) {
-                auth()->login($demoUser);
-            }
-        }
-
-        return auth()->user();
-    }
-
-    /**
      * Dosen: form tambah materi pada MK yang diampu.
      */
     public function create(Course $course)

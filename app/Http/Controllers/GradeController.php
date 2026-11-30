@@ -25,6 +25,7 @@ class GradeController extends Controller
         // MINGGU 11 (Optimisasi Performa - Shabrina Putri Azzahra):
         // Eager loading bertingkat + pemilihan kolom spesifik untuk mencegah N+1 & hemat memori RAM
         $relations = [
+            'lecturer:id,name',
             'assignments' => fn (HasMany $query) => $query->orderBy('due_at'),
             'assignments.submissions' => function (HasMany $query) use ($user): void {
                 $query->with([
@@ -51,6 +52,7 @@ class GradeController extends Controller
             'mahasiswa' => Course::query()
                 ->whereHas('students', fn (Builder $query) => $query->whereKey($user->id))
                 ->with($relations),
+            default => abort(403, 'Peran pengguna tidak dikenali.'),
         };
 
         if (! empty($validated['course_id'])) {

@@ -17,21 +17,6 @@ use RuntimeException;
 class AssignmentController extends Controller
 {
     /**
-     * Memastikan auth guard tersinkronisasi jika menggunakan demo switcher.
-     */
-    protected function syncAuthUser(): ?User
-    {
-        if (! auth()->check() && session()->has('demo_role')) {
-            $demoUser = User::where('role', session('demo_role'))->first();
-            if ($demoUser) {
-                auth()->login($demoUser);
-            }
-        }
-
-        return auth()->user();
-    }
-
-    /**
      * Dosen: form buat tugas baru pada MK yang diampu.
      */
     public function create(Course $course)

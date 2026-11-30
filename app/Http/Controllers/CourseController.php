@@ -14,37 +14,18 @@ use Illuminate\Support\Facades\Storage;
 
 class CourseController extends Controller
 {
-    /**
-     * Memastikan auth guard tersinkronisasi jika menggunakan demo switcher (khusus local/testing).
-     */
-    protected function syncAuthUser(): ?User
-    {
-        if (app()->environment(['local', 'testing']) && ! auth()->check() && session()->has('demo_role')) {
-            $demoUser = User::where('role', session('demo_role'))->first();
-            if ($demoUser) {
-                auth()->login($demoUser);
-            }
-        }
-
-        return auth()->user();
-    }
-
-    // Menampilkan daftar seluruh mata kuliah dari database dengan pencarian, filter, dan pagination.
+    // Menampilkan daftar mata kuliah dari database dengan scoping peran ketat, pencarian, filter, dan pagination.
     public function index(Request $request)
     {
         $user = $this->syncAuthUser();
-        $role = $user?->role ?? (app()->environment(['local', 'testing']) ? session('demo_role', 'mahasiswa') : 'mahasiswa');
+        abort_unless($user, 403, 'Akses Ditolak.');
 
-        // Penyaringan di level query sesuai peran login (Modul 7.1)
-        $query = (match ($role) {
+        // Penyaringan ketat di level query sesuai peran login (Spec §2.1 F4 & Modul 7.1)
+        $query = (match ($user->role) {
             'admin' => Course::query(),
-            'dosen' => ($user && $request->boolean('my_courses', false))
-                            ? Course::where('lecturer_id', $user->id)
-                            : Course::query(),
-            'mahasiswa' => ($user && $request->boolean('enrolled_only', false))
-                            ? $user->courses()
-                            : Course::query(),
-            default => Course::query(),
+            'dosen' => Course::where('lecturer_id', $user->id),
+            'mahasiswa' => $user->courses(),
+            default => abort(403, 'Peran pengguna tidak dikenali.'),
         })->with('lecturer');
 
         $courses = $query
@@ -87,7 +68,11 @@ class CourseController extends Controller
             ->get();
 
         $materials = $course->materials()->with('course')->orderBy('created_at', 'desc')->get();
-        $students = $course->students()->orderBy('name')->get();
+        $studentsQuery = $course->students()->orderBy('name');
+        if ($role === 'mahasiswa') {
+            $studentsQuery->select('users.id', 'users.name', 'users.nim_nip');
+        }
+        $students = $studentsQuery->get();
 
         $availableStudents = in_array($role, ['admin', 'dosen'])
             ? User::where('role', 'mahasiswa')
@@ -96,7 +81,13 @@ class CourseController extends Controller
                 ->get()
             : collect();
 
-        return view('courses.show', compact('course', 'assignments', 'materials', 'students', 'availableStudents'));
+        $announcements = $course->announcements()
+            ->with('author:id,name')
+            ->orderByDesc('is_pinned')
+            ->latest()
+            ->get();
+
+        return view('courses.show', compact('course', 'assignments', 'materials', 'students', 'availableStudents', 'announcements'));
     }
 
     // Menampilkan form untuk menambahkan mata kuliah (Hanya Admin).

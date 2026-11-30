@@ -8,21 +8,6 @@ use Illuminate\Http\Request;
 class NotificationController extends Controller
 {
     /**
-     * Memastikan auth guard tersinkronisasi jika menggunakan demo switcher.
-     */
-    protected function syncAuthUser(): ?User
-    {
-        if (! auth()->check() && session()->has('demo_role')) {
-            $demoUser = User::where('role', session('demo_role'))->first();
-            if ($demoUser) {
-                auth()->login($demoUser);
-            }
-        }
-
-        return auth()->user();
-    }
-
-    /**
      * Menampilkan daftar notifikasi pengguna yang terautentikasi.
      */
     public function index(Request $request)

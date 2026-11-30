@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Announcement;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Grade;
@@ -312,6 +313,21 @@ class DatabaseSeeder extends Seeder
                 'graded_by'     => $submission->assignment->created_by,
                 'graded_at'     => now()->subDays(rand(1, 30)),
             ]);
+        }
+
+        // ── 7. PENGUMUMAN MATA KULIAH (Fitur Diferensiasi #7) ────────────
+        foreach ($courses as $course) {
+            Announcement::firstOrCreate(
+                [
+                    'course_id' => $course->id,
+                    'title'     => "Selamat Datang di Kelas {$course->code}",
+                ],
+                [
+                    'user_id'   => $course->lecturer_id,
+                    'content'   => "Silakan mengunduh silabus pada tab Materi dan memantau tenggat waktu tugas secara berkala di kelas {$course->name}.",
+                    'is_pinned' => true,
+                ]
+            );
         }
 
         User::reguard();

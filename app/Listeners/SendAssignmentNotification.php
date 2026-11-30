@@ -33,6 +33,7 @@ class SendAssignmentNotification implements ShouldQueue
     public function handle(AssignmentPublished $event): void
     {
         $assignment = $event->assignment;
+        $assignment->loadMissing('course');
         $course = $assignment->course;
 
         if (! $course) {

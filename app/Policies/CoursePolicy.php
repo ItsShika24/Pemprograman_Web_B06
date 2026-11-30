@@ -41,11 +41,11 @@ class CoursePolicy
 
     /**
      * Menentukan apakah pengguna boleh membuat mata kuliah baru.
-     * Hanya Admin dan Dosen.
+     * Hanya Admin (Spec §3).
      */
     public function create(User $user): bool
     {
-        return in_array($user->role, ['admin', 'dosen']);
+        return $user->role === 'admin';
     }
 
     /**

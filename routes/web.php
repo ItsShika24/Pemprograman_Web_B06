@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CourseController;
@@ -178,6 +179,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/mata-kuliah/{course}/materi', [MaterialController::class, 'store'])->name('materi.store');
     Route::get('/materi/{material}/download', [MaterialController::class, 'download'])->name('materi.download');
     Route::delete('/materi/{material}', [MaterialController::class, 'destroy'])->name('materi.destroy');
+
+    // Fitur Diferensiasi (#7): Pengumuman Mata Kuliah
+    Route::post('/mata-kuliah/{course}/pengumuman', [AnnouncementController::class, 'store'])->name('pengumuman.store');
+    Route::delete('/pengumuman/{announcement}', [AnnouncementController::class, 'destroy'])->name('pengumuman.destroy');
 
     // Alias Pengguna (Khusus Admin)
     Route::middleware('role:admin')->group(function () {

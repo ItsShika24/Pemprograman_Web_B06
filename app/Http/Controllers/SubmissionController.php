@@ -12,21 +12,6 @@ use Illuminate\Support\Facades\Storage;
 class SubmissionController extends Controller
 {
     /**
-     * Memastikan auth guard tersinkronisasi jika menggunakan demo switcher.
-     */
-    protected function syncAuthUser(): ?User
-    {
-        if (! auth()->check() && session()->has('demo_role')) {
-            $demoUser = User::where('role', session('demo_role'))->first();
-            if ($demoUser) {
-                auth()->login($demoUser);
-            }
-        }
-
-        return auth()->user();
-    }
-
-    /**
      * Menampilkan daftar pengumpulan tugas (Submission Center):
      * Penyaringan ketat di level query sesuai peran login (Modul 7.1).
      */
