@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Events\GradeSubmitted;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSubmissionRequest;
 use App\Http\Resources\GradeResource;
@@ -9,7 +10,6 @@ use App\Http\Resources\SubmissionResource;
 use App\Models\Assignment;
 use App\Models\Grade;
 use App\Models\Submission;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -83,10 +83,12 @@ class SubmissionController extends Controller
         $user = $request->user();
         $assignment = $submission->assignment;
 
-        $this->authorizeGrading($user, $assignment);
+        Gate::authorize('grade', $submission);
+
+        $maxScore = $assignment?->max_score ?? 100;
 
         $request->validate([
-            'score' => ['required', 'numeric', 'min:0', 'max:'.$assignment->max_score],
+            'score' => ['required', 'numeric', 'min:0', 'max:'.$maxScore],
             'feedback' => ['nullable', 'string', 'max:2000'],
         ]);
 
@@ -100,33 +102,13 @@ class SubmissionController extends Controller
             ]
         );
 
+        GradeSubmitted::dispatch($grade, $submission);
+
         $grade->load('grader');
         $statusCode = $grade->wasRecentlyCreated ? 201 : 200;
 
         return (new GradeResource($grade))
             ->response()
             ->setStatusCode($statusCode);
-    }
-
-    /**
-     * Validasi hak dosen/admin dalam menilai submission.
-     */
-    private function authorizeGrading(User $user, Assignment $assignment): void
-    {
-        if ($user->role === 'admin') {
-            return;
-        }
-
-        if ($user->role === 'dosen') {
-            $isCreator = $assignment->created_by === $user->id;
-            $assignment->loadMissing('course');
-            $isCourseLecturer = $assignment->course && $assignment->course->lecturer_id === $user->id;
-
-            if ($isCreator || $isCourseLecturer) {
-                return;
-            }
-        }
-
-        abort(403, 'Anda tidak memiliki akses ke sumber daya ini.');
     }
 }

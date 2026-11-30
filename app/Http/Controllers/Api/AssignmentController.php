@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Events\AssignmentPublished;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AssignmentResource;
 use App\Http\Resources\SubmissionResource;
@@ -29,7 +30,7 @@ class AssignmentController extends Controller
         $validated = $request->validate([
             'course_id'    => ['required', 'exists:courses,id'],
             'title'        => ['required', 'string', 'max:255'],
-            'instructions' => ['required', 'string'],
+            'instructions' => ['nullable', 'string'],
             'due_at'       => ['required', 'date'],
             'max_score'    => ['nullable', 'numeric', 'min:1', 'max:100'],
             'allow_late'   => ['nullable', 'boolean'],
@@ -50,6 +51,10 @@ class AssignmentController extends Controller
             'allow_late' => $request->boolean('allow_late', true),
         ]);
 
+        if (in_array($assignment->status, ['published', 'active'], true)) {
+            AssignmentPublished::dispatch($assignment);
+        }
+
         $assignment->load(['course', 'creator']);
 
         return (new AssignmentResource($assignment))
@@ -66,7 +71,7 @@ class AssignmentController extends Controller
 
         $validated = $request->validate([
             'title'        => ['sometimes', 'required', 'string', 'max:255'],
-            'instructions' => ['sometimes', 'required', 'string'],
+            'instructions' => ['sometimes', 'nullable', 'string'],
             'due_at'       => ['sometimes', 'required', 'date'],
             'max_score'    => ['sometimes', 'numeric', 'min:1', 'max:100'],
             'allow_late'   => ['sometimes', 'boolean'],
@@ -74,7 +79,14 @@ class AssignmentController extends Controller
             'week_number'  => ['nullable', 'integer', 'between:1,16'],
         ]);
 
+        $wasDraft = $assignment->status === 'draft';
+
         $assignment->update($validated);
+
+        if ($wasDraft && in_array($assignment->status, ['published', 'active'], true)) {
+            AssignmentPublished::dispatch($assignment);
+        }
+
         $assignment->load(['course', 'creator']);
 
         return new AssignmentResource($assignment);

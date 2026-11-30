@@ -136,4 +136,35 @@ class CourseApiTest extends TestCase
             ->assertJsonPath('meta.total', 1)
             ->assertJsonPath('data.0.id', $published->id);
     }
+
+    public function test_course_materials_are_paginated_and_do_not_expose_file_path(): void
+    {
+        $dosen = User::factory()->dosen()->create();
+        $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
+
+        for ($i = 1; $i <= 16; $i++) {
+            Material::create([
+                'course_id'     => $course->id,
+                'uploaded_by'   => $dosen->id,
+                'week_number'   => $i,
+                'title'         => "Materi Pertemuan {$i}",
+                'type'          => 'file',
+                'file_path'     => "materials/{$course->id}/materi-{$i}.pdf",
+                'original_name' => "materi-{$i}.pdf",
+                'file_size'     => 1024,
+                'mime_type'     => 'application/pdf',
+            ]);
+        }
+
+        Sanctum::actingAs($dosen, ['*']);
+
+        $response = $this->getJson("/api/v1/courses/{$course->id}/materials");
+
+        $response->assertStatus(200)
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('meta.total', 16)
+            ->assertJsonCount(15, 'data')
+            ->assertJsonMissingPath('data.0.file_path');
+    }
 }

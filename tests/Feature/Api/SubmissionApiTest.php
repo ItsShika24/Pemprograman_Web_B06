@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Api;
 
+use App\Events\GradeSubmitted;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -45,7 +47,8 @@ class SubmissionApiTest extends TestCase
         $response->assertStatus(201)
             ->assertJsonPath('data.original_name', 'laporan.pdf')
             ->assertJsonPath('data.student.id', $mahasiswa->id)
-            ->assertJsonPath('data.is_late', false);
+            ->assertJsonPath('data.is_late', false)
+            ->assertJsonMissingPath('data.file_path');
 
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $assignment->id,
@@ -291,5 +294,41 @@ class SubmissionApiTest extends TestCase
 
         $response->assertStatus(403)
             ->assertJson(['message' => 'Anda tidak memiliki akses ke sumber daya ini.']);
+    }
+
+    public function test_grading_submission_dispatches_grade_submitted_event(): void
+    {
+        Event::fake([GradeSubmitted::class]);
+
+        $dosen = User::factory()->dosen()->create();
+        $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
+        $assignment = Assignment::factory()->create([
+            'course_id'  => $course->id,
+            'created_by' => $dosen->id,
+            'max_score'  => 100,
+        ]);
+
+        $student = User::factory()->create(['role' => 'mahasiswa']);
+        $submission = Submission::create([
+            'assignment_id' => $assignment->id,
+            'user_id'       => $student->id,
+            'file_path'     => 'submissions/test.pdf',
+            'original_name' => 'test.pdf',
+            'file_size'     => 1024,
+            'submitted_at'  => now(),
+            'is_late'       => false,
+        ]);
+
+        Sanctum::actingAs($dosen, ['*']);
+
+        $this->putJson("/api/v1/submissions/{$submission->id}/grade", [
+            'score'    => 90,
+            'feedback' => 'Bagus.',
+        ])->assertStatus(201);
+
+        Event::assertDispatched(GradeSubmitted::class, function (GradeSubmitted $event) use ($submission) {
+            return $event->submission->id === $submission->id
+                && (float) $event->grade->score === 90.0;
+        });
     }
 }

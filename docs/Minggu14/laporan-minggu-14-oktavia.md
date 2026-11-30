@@ -131,4 +131,29 @@ OK (10 tests, 43 assertions)
 **Uji Regresi Keseluruhan (*Full Regression Check*):**  
 Suite pengujian anggota lain (`AuthWebTest`, `AuthorizationWebTest`, `FileUploadSecurityTest`, dan `CourseApiTest`) turut dieksekusi dan seluruhnya **100% HIJAU (PASS)** dengan total 56 test tanpa kegagalan.
 
+---
+
+## 6. Evaluasi Mandiri & Jawaban Checkpoint Minggu 14 (Subbab 14.4)
+
+Berikut adalah jawaban reflektif atas 6 pertanyaan wajib evaluasi Checkpoint Minggu 14 berdasarkan pengujian Web CRUD & Upload Materi:
+
+### 6.1 Peragaan Test Merah Saat Fitur/Validasi Dihapus
+* **Langkah Demonstrasi:** Pada `app/Http/Requests/StoreCourseRequest.php:27`, aturan `'name' => ['required', 'string', 'max:150']` sempat dilonggarkan menjadi `'nullable'`. Saat menjalankan `php artisan test --filter=CourseWebTest`, skenario `test_pembuatan_mata_kuliah_gagal_dan_menampilkan_error_validasi_jika_field_wajib_kosong` langsung **MERAH (FAIL)** karena assertion `assertSessionHasErrors(['name'])` mendeteksi validasi tidak aktif. Setelah aturan dikembalikan, test kembali **HIJAU**.
+
+### 6.2 Mengapa `assertStatus(200)` Sering Menipu?
+* **Alasan Teknis:** Status `200 OK` (atau `302 Redirect`) hanya menandakan request HTTP tidak memicu *unhandled exception*, bukan jaminan bahwa data benar-benar tersimpan atau berkas terisolasi di disk privat. Karena itu setiap test CRUD & upload di `CourseWebTest` dan `MaterialWebTest` wajib menyertakan assertion bermakna seperti `assertDatabaseHas()`, `assertDatabaseMissing()`, `Storage::disk('local')->assertExists()`, serta `Storage::disk('local')->assertMissing()`.
+
+### 6.3 Mengapa Test Jalur Ditolak (403 / 422) Jauh Lebih Krusial?
+* **Alasan Teknis:** Jalur sukses (*happy path*) hanya memastikan skenario normal berjalan. Sebaliknya, jalur penolakan (`403 Forbidden` pada `MaterialPolicy` ketika dosen bukan pengampu mencoba mengunggah materi, dan `422` / error validasi ketika ukuran > 20 MB atau ekstensi `.sh` diunggah) menjaga batas otorisasi antar-peran serta mencegah *arbitrary file upload* dan *disk exhaustion*.
+
+### 6.4 Apa Fungsi `DatabaseTransactions` / `RefreshDatabase` dan Mengapa Migrasi Harus Reversible?
+* **Fungsi:** Isolasi transaksi memastikan setiap test berjalan pada kondisi database yang bersih tanpa menyisakan record uji coba yang dapat memicu error duplikasi kunci unik (misalnya kolom `courses.code` atau `users.email`) pada eksekusi test berikutnya.
+* **Kebutuhan Reversible:** Saat `RefreshDatabase` menjalankan `migrate:rollback` / `migrate:fresh`, method `down()` harus benar-benar menghapus kolom, indeks, dan tabel yang dibuat pada `up()` agar siklus pengujian otomatis di lokal maupun CI selalu deterministik.
+
+### 6.5 Studi Kasus Debugging ([`docs/debugging.md`](../debugging.md))
+* **Kasus Helper `env()` Pasca `config:cache`:** Pemanggilan langsung `env()` di luar berkas `config/*.php` mengembalikan `null` setelah konfigurasi di-cache di produksi. Solusinya adalah memusatkan seluruh pembacaan variabel lingkungan ke dalam `config/*.php` dan mengaksesnya via `config()`.
+
+### 6.6 Mengapa `dd()` Dilarang di PR Sedangkan `Log::info()` Boleh?
+* **Alasan:** `dd()` menghentikan eksekusi program secara paksa dan mencetak isi memori ke respons HTML/JSON sehingga merusak pengujian otomatis dan berisiko membocorkan informasi sensitif di produksi. Sebaliknya, `Log::info()` menulis catatan diagnostik ke `storage/logs/laravel.log` secara non-destruktif tanpa mengganggu respons klien.
+
 
