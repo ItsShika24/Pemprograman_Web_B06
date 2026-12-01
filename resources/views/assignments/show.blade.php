@@ -26,16 +26,16 @@
         {{-- Breadcrumb --}}
         <div>
             <a href="{{ route('mata-kuliah.show', ['course' => $assignment->course_id, 'tab' => 'tugas']) }}"
-               class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition">
-                <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-                Kembali ke Mata Kuliah: {{ $assignment->course->name }}
+               class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition break-words max-w-full">
+                <span class="material-symbols-outlined text-[16px] shrink-0">arrow_back</span>
+                <span>Kembali ke Mata Kuliah: {{ $assignment->course->name }}</span>
             </a>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             {{-- Kolom kiri: Detail Tugas --}}
-            <div class="lg:col-span-2 space-y-6">
+            <div class="lg:col-span-2 space-y-6 min-w-0">
 
                 <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-5">
 
@@ -54,7 +54,7 @@
                             @endif
                         </div>
 
-                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight break-words">
                             {{ $assignment->title }}
                         </h1>
                     </div>
@@ -114,9 +114,9 @@
 
                     {{-- Kotak Info Tugas --}}
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 min-w-0">
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Mata Kuliah</span>
-                            <p class="font-bold text-slate-800 text-xs mt-1 truncate">
+                            <p class="font-bold text-slate-800 text-xs mt-1 truncate" title="{{ $assignment->course->name }}">
                                 {{ $assignment->course->name }}
                             </p>
                             <p class="text-[11px] text-slate-500 font-mono mt-0.5">
@@ -124,7 +124,7 @@
                             </p>
                         </div>
 
-                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 min-w-0">
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Batas Waktu</span>
                             <p class="font-bold {{ $isPast ? 'text-amber-700' : 'text-slate-800' }} text-xs mt-1">
                                 {{ $assignment->due_at?->translatedFormat('d M Y') ?? '-' }}
@@ -134,7 +134,7 @@
                             </p>
                         </div>
 
-                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 min-w-0">
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Nilai Maksimal</span>
                             <p class="font-extrabold text-indigo-600 text-lg mt-0.5">
                                 {{ number_format($assignment->max_score, 0) }} Poin
@@ -149,7 +149,7 @@
                             <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">
                                 Petunjuk &amp; Instruksi Pengerjaan
                             </h2>
-                            <div class="text-slate-700 bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 text-sm leading-relaxed whitespace-pre-line">
+                            <div class="text-slate-700 bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 text-sm leading-relaxed whitespace-pre-line break-words">
                                 {{ $assignment->instructions }}
                             </div>
                         </div>
@@ -159,7 +159,7 @@
             </div>
 
             {{-- Kolom kanan: Lembar Pengumpulan Mahasiswa --}}
-            <div class="space-y-6">
+            <div class="space-y-6 min-w-0">
 
                 @if ($role === 'mahasiswa')
 
@@ -271,10 +271,10 @@
                                                 accept=".pdf,.doc,.docx,.zip"
                                                 class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-indigo-600 file:text-white file:font-semibold hover:file:bg-indigo-700 file:cursor-pointer"
                                             >
-                                            <p class="mt-2 text-[11px] text-slate-500">
+                                            <p class="mt-2 text-[11px] text-slate-500 break-words">
                                                 Format yang didukung: PDF, DOC, DOCX, ZIP (Maksimal 10 MB)
                                                 @if ($submission)
-                                                    &bull; <span class="text-indigo-600 font-medium">Kosongkan jika ingin mempertahankan berkas sebelumnya ({{ $submission->original_name ?? basename($submission->file_path) }}).</span>
+                                                    &bull; <span class="text-indigo-600 font-medium break-all">Kosongkan jika ingin mempertahankan berkas sebelumnya ({{ $submission->original_name ?? basename($submission->file_path) }}).</span>
                                                 @endif
                                             </p>
                                         </div>
@@ -326,6 +326,12 @@
                         <div class="flex items-baseline gap-2">
                             <span class="text-4xl font-black text-slate-900 tracking-tight">{{ $allSubmissions->count() }}</span>
                             <span class="text-xs font-semibold text-slate-500">mahasiswa mengumpulkan</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+                            <span class="text-slate-500 font-medium">Belum Mengumpulkan</span>
+                            <span class="px-2.5 py-0.5 rounded-full font-bold {{ $unsubmittedStudents->isNotEmpty() ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
+                                {{ $unsubmittedStudents->count() }} mahasiswa
+                            </span>
                         </div>
                         <a href="#daftar-submission"
                            class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shadow-sm">
@@ -388,17 +394,17 @@
                                             {{ $index + 1 }}
                                         </td>
                                         <td class="px-6 py-4">
-                                            <p class="font-bold text-slate-900">
+                                            <p class="font-bold text-slate-900 break-words max-w-xs">
                                                 {{ $sub->student->name ?? 'Mahasiswa' }}
                                             </p>
-                                            <p class="text-xs text-slate-400 font-mono mt-0.5">
+                                            <p class="text-xs text-slate-400 font-mono mt-0.5 break-all">
                                                 {{ $sub->student->nim_nip ?? '-' }} &bull; {{ $sub->student->email ?? '-' }}
                                             </p>
                                         </td>
-                                        <td class="px-6 py-4 text-xs text-slate-600 font-medium">
+                                        <td class="px-6 py-4 text-xs text-slate-600 font-medium whitespace-nowrap">
                                             {{ $sub->submitted_at?->translatedFormat('d M Y, H:i') ?? '-' }} WIB
                                         </td>
-                                        <td class="px-6 py-4 text-center">
+                                        <td class="px-6 py-4 text-center whitespace-nowrap">
                                             @if ($sub->is_late)
                                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                                                     Terlambat
@@ -409,7 +415,7 @@
                                                 </span>
                                             @endif
                                         </td>
-                                        <td class="px-6 py-4 text-center">
+                                        <td class="px-6 py-4 text-center whitespace-nowrap">
                                             @if ($sub->grade)
                                                 <div class="inline-flex items-baseline gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-extrabold text-xs border border-emerald-200">
                                                     {{ $sub->grade->score }}
@@ -421,22 +427,97 @@
                                                 </span>
                                             @endif
                                         </td>
-                                        <td class="px-6 py-4 text-right space-x-1.5">
-                                            @if ($sub->file_path)
-                                                <a href="{{ route('submissions.download', $sub) }}"
-                                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
-                                                    <span class="material-symbols-outlined text-[15px]">download</span>
-                                                    Unduh
-                                                </a>
-                                            @endif
+                                        <td class="px-6 py-4 text-right whitespace-nowrap">
+                                            <div class="inline-flex items-center justify-end gap-1.5">
+                                                @if ($sub->file_path)
+                                                    <a href="{{ route('submissions.download', $sub) }}"
+                                                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition whitespace-nowrap">
+                                                        <span class="material-symbols-outlined text-[15px]">download</span>
+                                                        Unduh
+                                                    </a>
+                                                @endif
 
-                                            <a href="{{ route('submissions.show', $sub->id) }}"
-                                               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl {{ $sub->grade ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200' : 'bg-indigo-600 hover:bg-indigo-700 text-white' }} font-bold text-xs transition shadow-sm">
-                                                <span class="material-symbols-outlined text-[15px]">
-                                                    {{ $sub->grade ? 'visibility' : 'rate_review' }}
-                                                </span>
-                                                {{ $sub->grade ? 'Lihat / Edit' : 'Buka & Nilai' }}
-                                            </a>
+                                                <a href="{{ route('submissions.show', $sub->id) }}"
+                                                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl {{ $sub->grade ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200' : 'bg-indigo-600 hover:bg-indigo-700 text-white' }} font-bold text-xs transition shadow-sm whitespace-nowrap">
+                                                    <span class="material-symbols-outlined text-[15px]">
+                                                        {{ $sub->grade ? 'visibility' : 'rate_review' }}
+                                                    </span>
+                                                    {{ $sub->grade ? 'Lihat / Edit' : 'Buka & Nilai' }}
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Daftar Mahasiswa yang Belum Mengumpulkan (Modul 9.3 #5) --}}
+            <div id="belum-mengumpulkan" class="mt-6 bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="px-6 py-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-rose-600">person_alert</span>
+                            Belum Mengumpulkan
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Daftar mahasiswa terdaftar pada mata kuliah ini yang belum mengirimkan berkas tugas.
+                        </p>
+                    </div>
+
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold self-start sm:self-auto {{ $unsubmittedStudents->isNotEmpty() ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
+                        {{ $unsubmittedStudents->count() }} Mahasiswa
+                    </span>
+                </div>
+
+                @if ($unsubmittedStudents->isEmpty())
+                    <div class="px-6 py-12 text-center text-slate-400">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+                            <span class="material-symbols-outlined text-3xl">task_alt</span>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700">Tidak ada mahasiswa yang tertunggak</p>
+                        <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                            @if ($allSubmissions->isNotEmpty())
+                                Seluruh mahasiswa terdaftar pada mata kuliah ini telah mengumpulkan tugas.
+                            @else
+                                Belum ada peserta kelas terdaftar atau seluruh peserta telah mengumpulkan tugas.
+                            @endif
+                        </p>
+                    </div>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-3.5">#</th>
+                                    <th class="px-6 py-3.5">Mahasiswa</th>
+                                    <th class="px-6 py-3.5">NIM</th>
+                                    <th class="px-6 py-3.5">Email</th>
+                                    <th class="px-6 py-3.5 text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach ($unsubmittedStudents as $index => $student)
+                                    <tr class="hover:bg-slate-50/80 transition-colors">
+                                        <td class="px-6 py-4 text-xs font-medium text-slate-400">
+                                            {{ $index + 1 }}
+                                        </td>
+                                        <td class="px-6 py-4 font-bold text-slate-900 break-words max-w-xs">
+                                            {{ $student->name }}
+                                        </td>
+                                        <td class="px-6 py-4 text-xs text-slate-600 font-mono whitespace-nowrap">
+                                            {{ $student->nim_nip ?? '—' }}
+                                        </td>
+                                        <td class="px-6 py-4 text-xs text-slate-500 font-mono break-all">
+                                            {{ $student->email }}
+                                        </td>
+                                        <td class="px-6 py-4 text-right whitespace-nowrap">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                                Belum Mengumpulkan
+                                            </span>
                                         </td>
                                     </tr>
                                 @endforeach

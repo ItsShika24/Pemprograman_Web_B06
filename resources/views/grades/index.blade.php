@@ -33,13 +33,13 @@
 
             {{-- Filter Mata Kuliah --}}
             @if ($courses->isNotEmpty())
-                <form method="GET" action="{{ route('grades.index') }}" class="flex items-center gap-2 self-start md:self-auto">
+                <form method="GET" action="{{ route('grades.index') }}" class="flex items-center gap-2 self-start md:self-auto w-full md:w-auto min-w-0">
                     <label for="course_filter" class="text-xs font-bold text-slate-600 whitespace-nowrap hidden sm:inline">
                         Pilih Kelas:
                     </label>
-                    <div class="relative">
+                    <div class="relative flex-1 md:flex-initial min-w-0">
                         <select id="course_filter" name="course_id" onchange="this.form.submit()"
-                                class="pl-3.5 pr-8 py-2 rounded-xl text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition appearance-none cursor-pointer shadow-sm">
+                                class="w-full md:max-w-xs truncate pl-3.5 pr-8 py-2 rounded-xl text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition appearance-none cursor-pointer shadow-sm">
                             <option value="">Semua Mata Kuliah ({{ $courses->count() }})</option>
                             @foreach ($courses as $c)
                                 <option value="{{ $c->id }}" {{ (string) $selectedCourseId === (string) $c->id ? 'selected' : '' }}>
@@ -52,7 +52,7 @@
                         </span>
                     </div>
                     @if ($selectedCourseId)
-                        <a href="{{ route('grades.index') }}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 transition" title="Reset Filter">
+                        <a href="{{ route('grades.index') }}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 transition shrink-0" title="Atur Ulang Filter">
                             <span class="material-symbols-outlined text-[18px]">close</span>
                         </a>
                     @endif
@@ -63,7 +63,7 @@
         {{-- Konten Rekap Nilai --}}
         @if ($courses->isEmpty())
             {{-- State Kosong --}}
-            <div class="p-16 text-center bg-white rounded-3xl border border-slate-200/80 space-y-3">
+            <div class="p-12 sm:p-16 text-center bg-white rounded-3xl border border-slate-200/80 space-y-3">
                 <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
                     <span class="material-symbols-outlined text-3xl">grading</span>
                 </div>
@@ -71,8 +71,23 @@
                     Belum Ada Data Perkuliahan
                 </h3>
                 <p class="text-xs text-slate-400 max-w-sm mx-auto">
-                    Tidak ada mata kuliah atau tugas yang terhubung dengan akun Anda saat ini.
+                    {{ $selectedCourseId ? 'Mata kuliah yang dipilih tidak ditemukan atau belum memiliki data penilaian.' : 'Tidak ada mata kuliah atau tugas yang terhubung dengan akun Anda saat ini.' }}
                 </p>
+                <div class="pt-2">
+                    @if ($selectedCourseId)
+                        <a href="{{ route('grades.index') }}"
+                           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                            <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                            Tampilkan Semua Mata Kuliah
+                        </a>
+                    @else
+                        <a href="{{ route('mata-kuliah.index') }}"
+                           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition shadow-sm">
+                            <span class="material-symbols-outlined text-[16px]">menu_book</span>
+                            Lihat Daftar Mata Kuliah
+                        </a>
+                    @endif
+                </div>
             </div>
         @else
 
@@ -90,12 +105,12 @@
                         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
                             {{-- Header Kartu Kelas --}}
                             <div class="p-6 bg-slate-50/70 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                <div class="flex items-center gap-3">
-                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs shadow-sm">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs shadow-sm shrink-0">
                                         {{ $course->code }}
                                     </span>
-                                    <div>
-                                        <h2 class="text-base font-bold text-slate-900 leading-tight">
+                                    <div class="min-w-0">
+                                        <h2 class="text-base font-bold text-slate-900 leading-tight break-words">
                                             {{ $course->name }}
                                         </h2>
                                         <p class="text-xs text-slate-500 mt-0.5">
@@ -113,12 +128,16 @@
 
                             {{-- Tabel Matriks Rekapitulasi --}}
                             @if ($assignments->isEmpty())
-                                <div class="p-10 text-center text-slate-400 text-xs">
-                                    Belum ada tugas yang diterbitkan pada mata kuliah ini.
+                                <div class="p-10 text-center text-slate-400 space-y-2">
+                                    <span class="material-symbols-outlined text-3xl text-slate-300">assignment</span>
+                                    <p class="text-sm font-bold text-slate-600">Belum ada tugas pada mata kuliah ini</p>
+                                    <p class="text-xs text-slate-400">Tambahkan tugas di halaman mata kuliah untuk mulai merekap nilai mahasiswa.</p>
                                 </div>
                             @elseif ($students->isEmpty())
-                                <div class="p-10 text-center text-slate-400 text-xs">
-                                    Belum ada mahasiswa yang terdaftar di kelas ini.
+                                <div class="p-10 text-center text-slate-400 space-y-2">
+                                    <span class="material-symbols-outlined text-3xl text-slate-300">group_off</span>
+                                    <p class="text-sm font-bold text-slate-600">Belum ada mahasiswa terdaftar</p>
+                                    <p class="text-xs text-slate-400">Daftarkan peserta kelas terlebih dahulu untuk menampilkan matriks nilai.</p>
                                 </div>
                             @else
                                 <div class="overflow-x-auto">
@@ -226,15 +245,15 @@
                         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
                             {{-- Header Mata Kuliah --}}
                             <div class="p-6 bg-slate-50/70 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                <div class="flex items-center gap-3">
-                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs shadow-sm">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs shadow-sm shrink-0">
                                         {{ $course->code }}
                                     </span>
-                                    <div>
-                                        <h2 class="text-base font-bold text-slate-900 leading-tight">
+                                    <div class="min-w-0">
+                                        <h2 class="text-base font-bold text-slate-900 leading-tight break-words">
                                             {{ $course->name }}
                                         </h2>
-                                        <p class="text-xs text-slate-500 mt-0.5">
+                                        <p class="text-xs text-slate-500 mt-0.5 break-words">
                                             Dosen Pengampu: {{ $course->lecturer?->name ?? 'Dosen Pengampu' }}
                                         </p>
                                     </div>
@@ -249,8 +268,10 @@
 
                             {{-- Daftar Tugas & Nilai Mahasiswa --}}
                             @if ($assignments->isEmpty())
-                                <div class="p-8 text-center text-slate-400 text-xs">
-                                    Belum ada tugas perkuliahan untuk mata kuliah ini.
+                                <div class="p-10 text-center text-slate-400 space-y-2">
+                                    <span class="material-symbols-outlined text-3xl text-slate-300">assignment</span>
+                                    <p class="text-sm font-bold text-slate-600">Belum ada tugas perkuliahan</p>
+                                    <p class="text-xs text-slate-400">Dosen pengampu belum menerbitkan tugas untuk mata kuliah ini.</p>
                                 </div>
                             @else
                                 <div class="divide-y divide-slate-100">
@@ -265,9 +286,9 @@
                                         @endphp
 
                                         <div class="p-5 sm:p-6 hover:bg-slate-50/50 transition flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                                            <div class="space-y-1.5 max-w-xl">
+                                            <div class="space-y-1.5 max-w-xl min-w-0 flex-1">
                                                 <div class="flex items-center gap-2 flex-wrap">
-                                                    <h3 class="text-sm font-bold text-slate-900">
+                                                    <h3 class="text-sm font-bold text-slate-900 break-words">
                                                         {{ $assignment->title }}
                                                     </h3>
                                                     @if ($grade && !is_null($grade->score))
@@ -297,7 +318,7 @@
                                                             <span class="material-symbols-outlined text-[15px]">rate_review</span>
                                                             Catatan Evaluasi Dosen:
                                                         </span>
-                                                        <p class="italic text-slate-700 pl-4 border-l-2 border-indigo-400 mt-1">
+                                                        <p class="italic text-slate-700 pl-4 border-l-2 border-indigo-400 mt-1 break-words">
                                                             "{{ $grade->feedback }}"
                                                         </p>
                                                     </div>

@@ -32,24 +32,10 @@
          TOP NAVBAR — Header LMS Akademik Terpadu
          ============================================================ --}}
     @php
-        $headerUser = auth()->user();
-
-        if (!$headerUser && app()->environment(['local', 'testing']) && session()->has('demo_role')) {
-            $demoEmails = [
-                'admin'     => 'admin@kampuslms.test',
-                'dosen'     => 'dosen@kampuslms.test',
-                'mahasiswa' => 'mahasiswa@kampuslms.test',
-            ];
-
-            $demoRole = session('demo_role', 'mahasiswa');
-
-            $headerUser = \App\Models\User::where(
-                'email',
-                $demoEmails[$demoRole] ?? $demoEmails['mahasiswa']
-            )->first();
-        } else {
-            $demoRole = $headerUser?->role ?? 'guest';
-        }
+        $headerUser = $headerUser ?? null;
+        $demoRole = $demoRole ?? 'guest';
+        $unreadNotifCount = $unreadNotifCount ?? 0;
+        $recentNotifications = $recentNotifications ?? collect();
 
         $avatarColors = [
             'admin'     => 'bg-rose-600',
@@ -174,11 +160,6 @@
 
                     {{-- Lonceng Notifikasi Interaktif dengan Dropdown Preview --}}
                     @auth
-                        @php
-                            $unreadNotifCount = $headerUser?->unreadNotifications()->count() ?? 0;
-                            $recentNotifications = $headerUser?->notifications()->latest()->take(5)->get() ?? collect();
-                        @endphp
-
                         <div class="relative shrink-0" id="notif-dropdown-wrapper">
 
                             {{-- Tombol Lonceng --}}
@@ -202,7 +183,7 @@
                             {{-- Dropdown Preview Menu --}}
                             <div
                                 id="notif-dropdown-menu"
-                                class="hidden absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-2xl bg-white shadow-2xl border border-slate-200/90 z-50 overflow-hidden divide-y divide-slate-100"
+                                class="hidden fixed left-4 right-4 top-[74px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 rounded-2xl bg-white shadow-2xl border border-slate-200/90 z-50 overflow-hidden divide-y divide-slate-100"
                             >
 
                                 {{-- Header Dropdown --}}
@@ -236,13 +217,24 @@
                                     @forelse ($recentNotifications as $notif)
                                         @php
                                             $notifData = $notif->data ?? [];
+                                            $notifType = $notifData['type'] ?? '';
                                             $isNew = is_null($notif->read_at);
+                                            $notifIconBg = match ($notifType) {
+                                                'grade_submitted' => 'bg-emerald-100 text-emerald-700',
+                                                'announcement_created' => 'bg-amber-100 text-amber-700',
+                                                default => 'bg-indigo-100 text-indigo-700',
+                                            };
+                                            $notifIconName = match ($notifType) {
+                                                'grade_submitted' => 'verified',
+                                                'announcement_created' => 'campaign',
+                                                default => 'assignment',
+                                            };
                                         @endphp
 
                                         <div class="p-3.5 hover:bg-slate-50 transition flex items-start gap-3 {{ $isNew ? 'bg-indigo-50/30' : '' }}">
-                                            <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 {{ ($notifData['type'] ?? '') === 'grade_submitted' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700' }}">
+                                            <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 {{ $notifIconBg }}">
                                                 <span class="material-symbols-outlined text-[17px]">
-                                                    {{ ($notifData['type'] ?? '') === 'grade_submitted' ? 'verified' : 'assignment' }}
+                                                    {{ $notifIconName }}
                                                 </span>
                                             </div>
 
@@ -345,6 +337,7 @@
 
                     {{-- Hamburger Mobile --}}
                     <button
+                        type="button"
                         id="nav-toggle"
                         class="md:hidden flex items-center justify-center w-9 h-9 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition"
                         aria-label="Toggle navigation"

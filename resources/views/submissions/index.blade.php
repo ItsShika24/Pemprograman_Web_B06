@@ -36,7 +36,7 @@
             </div>
 
             {{-- Filter Status Penilaian --}}
-            <div class="inline-flex items-center gap-1 bg-slate-100 p-1.5 rounded-2xl text-xs font-semibold shrink-0 self-start sm:self-auto">
+            <div class="inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1.5 rounded-2xl text-xs font-semibold shrink-0 self-start sm:self-auto max-w-full">
                 <a href="{{ route('submissions.index') }}"
                    class="px-3.5 py-2 rounded-xl transition {{ !request()->filled('status') ? 'bg-white text-indigo-700 shadow-sm font-bold' : 'text-slate-600 hover:text-slate-900' }}">
                     Semua
@@ -52,21 +52,40 @@
             </div>
         </div>
 
-        {{-- Daftar Submissions --}}
+        {{-- Daftar Pengumpulan Tugas --}}
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
             @if ($submissions->isEmpty())
-                <div class="p-16 text-center text-slate-400">
+                <div class="p-12 sm:p-16 text-center text-slate-400">
                     <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
                         <span class="material-symbols-outlined text-3xl">inbox</span>
                     </div>
-                    <h3 class="text-base font-bold text-slate-700">Tidak ada pengumpulan ditemukan</h3>
+                    <h3 class="text-base font-bold text-slate-700">
+                        {{ request()->filled('status') ? 'Tidak ada pengumpulan yang cocok' : 'Belum ada pengumpulan tugas' }}
+                    </h3>
                     <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-                        @if ($role === 'mahasiswa')
-                            Anda belum mengumpulkan tugas apa pun atau filter saat ini tidak memiliki data.
+                        @if (request()->filled('status'))
+                            Tidak ada data pengumpulan untuk status filter yang dipilih.
+                        @elseif ($role === 'mahasiswa')
+                            Anda belum mengumpulkan tugas apa pun. Buka mata kuliah Anda untuk melihat tugas yang tersedia.
                         @else
-                            Belum ada pengumpulan mahasiswa untuk kriteria filter ini.
+                            Belum ada berkas tugas yang dikumpulkan oleh mahasiswa pada kelas Anda.
                         @endif
                     </p>
+                    <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+                        @if (request()->filled('status'))
+                            <a href="{{ route('submissions.index') }}"
+                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                                <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                                Tampilkan Semua Pengumpulan
+                            </a>
+                        @elseif ($role === 'mahasiswa')
+                            <a href="{{ route('mata-kuliah.index') }}"
+                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition shadow-sm">
+                                <span class="material-symbols-outlined text-[16px]">menu_book</span>
+                                Lihat Mata Kuliah
+                            </a>
+                        @endif
+                    </div>
                 </div>
             @else
                 <div class="overflow-x-auto">
@@ -81,7 +100,7 @@
                                 <th class="px-6 py-3.5">Waktu Pengumpulan</th>
                                 <th class="px-6 py-3.5 text-center">Status</th>
                                 <th class="px-6 py-3.5 text-center">Nilai</th>
-                                <th class="px-6 py-3.5 text-right">Aksi</th>
+                                <th class="px-6 py-3.5 text-right whitespace-nowrap">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -94,8 +113,8 @@
                                     {{-- Kolom Mahasiswa (Dosen & Admin) --}}
                                     @if ($role !== 'mahasiswa')
                                         <td class="px-6 py-4">
-                                            <p class="font-bold text-slate-900">{{ $sub->student->name ?? 'Mahasiswa' }}</p>
-                                            <p class="text-xs text-slate-400 font-mono mt-0.5">
+                                            <p class="font-bold text-slate-900 break-words max-w-xs">{{ $sub->student->name ?? 'Mahasiswa' }}</p>
+                                            <p class="text-xs text-slate-400 font-mono mt-0.5 break-all">
                                                 {{ $sub->student->nim_nip ?? '-' }} &bull; {{ $sub->student->email ?? '-' }}
                                             </p>
                                         </td>
@@ -103,17 +122,17 @@
 
                                     {{-- Tugas & MK --}}
                                     <td class="px-6 py-4">
-                                        <p class="font-bold text-slate-900 leading-snug">
+                                        <p class="font-bold text-slate-900 leading-snug break-words max-w-xs">
                                             {{ $sub->assignment->title ?? 'Tugas' }}
                                         </p>
-                                        <p class="text-xs text-slate-500 mt-0.5 font-medium">
+                                        <p class="text-xs text-slate-500 mt-0.5 font-medium break-words max-w-xs">
                                             {{ $sub->assignment->course->name ?? 'Mata Kuliah' }}
                                             <span class="text-slate-400">({{ $sub->assignment->course->code ?? '-' }})</span>
                                         </p>
                                     </td>
 
                                     {{-- Waktu --}}
-                                    <td class="px-6 py-4 text-xs text-slate-600 font-medium">
+                                    <td class="px-6 py-4 text-xs text-slate-600 font-medium whitespace-nowrap">
                                         <div class="flex items-center gap-1.5">
                                             <span class="material-symbols-outlined text-[15px] text-slate-400">schedule</span>
                                             {{ $sub->submitted_at ? $sub->submitted_at->translatedFormat('d M Y, H:i') : '-' }} WIB
@@ -121,7 +140,7 @@
                                     </td>
 
                                     {{-- Status Tepat Waktu / Terlambat --}}
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
                                         @if ($sub->is_late)
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -136,7 +155,7 @@
                                     </td>
 
                                     {{-- Nilai --}}
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
                                         @if ($sub->grade)
                                             <div class="inline-flex items-baseline gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-extrabold text-xs border border-emerald-200">
                                                 {{ $sub->grade->score }}
@@ -151,9 +170,9 @@
                                     </td>
 
                                     {{-- Aksi Buka Halaman Pengumpulan --}}
-                                    <td class="px-6 py-4 text-right">
+                                    <td class="px-6 py-4 text-right whitespace-nowrap">
                                         <a href="{{ route('submissions.show', $sub->id) }}"
-                                           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition shadow-sm
+                                           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition shadow-sm whitespace-nowrap
                                                   {{ ($role === 'dosen' || $role === 'admin') && !$sub->grade
                                                       ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
                                                       : 'bg-emerald-600 hover:bg-emerald-700 text-white' }}">
