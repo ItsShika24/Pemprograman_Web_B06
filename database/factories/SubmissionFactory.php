@@ -2,7 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Models\Assignment;
 use App\Models\Submission;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -37,14 +39,14 @@ class SubmissionFactory extends Factory
         ];
 
         return [
-            'assignment_id' => \App\Models\Assignment::factory(),
-            'user_id'       => \App\Models\User::factory(),
-            'file_path'     => 'submissions/' . fake()->uuid() . '.pdf',
+            'assignment_id' => Assignment::factory(),
+            'user_id' => User::factory(),
+            'file_path' => 'submissions/'.fake()->uuid().'.pdf',
             'original_name' => fake()->randomElement($filenames),
-            'file_size'     => fake()->numberBetween(50000, 2500000),
-            'note'          => fake()->optional(0.6)->randomElement($notes),
-            'submitted_at'  => fake()->dateTimeBetween('-1 month', 'now'),
-            'is_late'       => fake()->boolean(20),
+            'file_size' => fake()->numberBetween(50000, 2500000),
+            'note' => fake()->optional(0.6)->randomElement($notes),
+            'submitted_at' => fake()->dateTimeBetween('-1 month', 'now'),
+            'is_late' => fake()->boolean(20),
         ];
     }
 }

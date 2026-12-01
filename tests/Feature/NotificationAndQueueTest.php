@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\GradeController;
+use App\Listeners\SendAssignmentNotification;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Grade;
@@ -13,6 +14,7 @@ use App\Notifications\GradeGivenNotification;
 use App\Notifications\NewAssignmentNotification;
 use Database\Seeders\NotificationAndGradeSeeder;
 use Illuminate\Contracts\View\View as ViewContract;
+use Illuminate\Events\CallQueuedListener;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
@@ -236,8 +238,8 @@ class NotificationAndQueueTest extends TestCase
             'status' => 'active',
         ])->assertRedirect();
 
-        Queue::assertPushed(\Illuminate\Events\CallQueuedListener::class, function ($job) {
-            return $job->class === \App\Listeners\SendAssignmentNotification::class;
+        Queue::assertPushed(CallQueuedListener::class, function ($job) {
+            return $job->class === SendAssignmentNotification::class;
         });
     }
 

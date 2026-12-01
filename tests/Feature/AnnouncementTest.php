@@ -32,8 +32,8 @@ class AnnouncementTest extends TestCase
         $course->students()->attach($enrolledStudent->id, ['enrolled_at' => now()]);
 
         $response = $this->actingAs($dosen)->post(route('pengumuman.store', $course), [
-            'title'     => 'Perubahan Jadwal Kuliah Minggu 15',
-            'content'   => 'Perkuliahan hari Senin dipindahkan ke Ruang Lab 2 pukul 10.00 WITA.',
+            'title' => 'Perubahan Jadwal Kuliah Minggu 15',
+            'content' => 'Perkuliahan hari Senin dipindahkan ke Ruang Lab 2 pukul 10.00 WITA.',
             'is_pinned' => '1',
         ]);
 
@@ -42,8 +42,8 @@ class AnnouncementTest extends TestCase
 
         $this->assertDatabaseHas('announcements', [
             'course_id' => $course->id,
-            'user_id'   => $dosen->id,
-            'title'     => 'Perubahan Jadwal Kuliah Minggu 15',
+            'user_id' => $dosen->id,
+            'title' => 'Perubahan Jadwal Kuliah Minggu 15',
             'is_pinned' => true,
         ]);
 
@@ -65,9 +65,9 @@ class AnnouncementTest extends TestCase
 
         Announcement::create([
             'course_id' => $course->id,
-            'user_id'   => $dosen->id,
-            'title'     => 'Pengumuman Penting UAS',
-            'content'   => 'Pastikan seluruh proyek sudah dideploy sebelum hari H.',
+            'user_id' => $dosen->id,
+            'title' => 'Pengumuman Penting UAS',
+            'content' => 'Pastikan seluruh proyek sudah dideploy sebelum hari H.',
             'is_pinned' => true,
         ]);
 
@@ -89,7 +89,7 @@ class AnnouncementTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $payload = [
-            'title'   => 'Pengumuman Ilegal',
+            'title' => 'Pengumuman Ilegal',
             'content' => 'Konten tidak sah.',
         ];
 
@@ -110,7 +110,7 @@ class AnnouncementTest extends TestCase
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
 
         $response = $this->actingAs($dosen)->post(route('pengumuman.store', $course), [
-            'title'   => '',
+            'title' => '',
             'content' => '',
         ]);
 
@@ -125,9 +125,9 @@ class AnnouncementTest extends TestCase
 
         $announcement = Announcement::create([
             'course_id' => $course->id,
-            'user_id'   => $dosenOwner->id,
-            'title'     => 'Pengumuman Sementara',
-            'content'   => 'Akan dihapus.',
+            'user_id' => $dosenOwner->id,
+            'title' => 'Pengumuman Sementara',
+            'content' => 'Akan dihapus.',
             'is_pinned' => false,
         ]);
 

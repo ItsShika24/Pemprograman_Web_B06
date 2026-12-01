@@ -19,12 +19,12 @@ class NotificationApiTest extends TestCase
         $user = User::factory()->create();
 
         Notification::create([
-            'id'              => (string) Str::uuid(),
-            'type'            => NewAssignmentNotification::class,
+            'id' => (string) Str::uuid(),
+            'type' => NewAssignmentNotification::class,
             'notifiable_type' => User::class,
-            'notifiable_id'   => $user->id,
-            'data'            => ['message' => 'Tugas baru telah ditambahkan'],
-            'read_at'         => null,
+            'notifiable_id' => $user->id,
+            'data' => ['message' => 'Tugas baru telah ditambahkan'],
+            'read_at' => null,
         ]);
 
         Sanctum::actingAs($user, ['*']);
@@ -41,12 +41,12 @@ class NotificationApiTest extends TestCase
         $user = User::factory()->create();
 
         $notification = Notification::create([
-            'id'              => (string) Str::uuid(),
-            'type'            => NewAssignmentNotification::class,
+            'id' => (string) Str::uuid(),
+            'type' => NewAssignmentNotification::class,
             'notifiable_type' => User::class,
-            'notifiable_id'   => $user->id,
-            'data'            => ['message' => 'Pengumuman nilai tugas'],
-            'read_at'         => null,
+            'notifiable_id' => $user->id,
+            'data' => ['message' => 'Pengumuman nilai tugas'],
+            'read_at' => null,
         ]);
 
         Sanctum::actingAs($user, ['*']);
@@ -65,12 +65,12 @@ class NotificationApiTest extends TestCase
         $userB = User::factory()->create(['nim_nip' => '99999902']);
 
         $notificationB = Notification::create([
-            'id'              => (string) Str::uuid(),
-            'type'            => NewAssignmentNotification::class,
+            'id' => (string) Str::uuid(),
+            'type' => NewAssignmentNotification::class,
             'notifiable_type' => User::class,
-            'notifiable_id'   => $userB->id,
-            'data'            => ['message' => 'Pesan privat'],
-            'read_at'         => null,
+            'notifiable_id' => $userB->id,
+            'data' => ['message' => 'Pesan privat'],
+            'read_at' => null,
         ]);
 
         Sanctum::actingAs($userA, ['*']);

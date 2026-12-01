@@ -25,13 +25,13 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name'              => fake('id_ID')->name(),
-            'email'             => fake()->unique()->safeEmail(),
+            'name' => fake('id_ID')->name(),
+            'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password'          => static::$password ??= Hash::make('password'),
-            'remember_token'    => Str::random(10),
-            'role'              => 'mahasiswa',
-            'nim_nip'           => fake()->unique()->numerify('20220801######'),
+            'password' => static::$password ??= Hash::make('password'),
+            'remember_token' => Str::random(10),
+            'role' => 'mahasiswa',
+            'nim_nip' => fake()->unique()->numerify('20220801######'),
         ];
     }
 
@@ -49,7 +49,7 @@ class UserFactory extends Factory
     public function admin(): static
     {
         return $this->state(fn (array $attributes) => [
-            'role'    => 'admin',
+            'role' => 'admin',
             'nim_nip' => null,
         ]);
     }
@@ -58,7 +58,7 @@ class UserFactory extends Factory
     public function dosen(): static
     {
         return $this->state(fn (array $attributes) => [
-            'role'    => 'dosen',
+            'role' => 'dosen',
             'nim_nip' => fake()->unique()->numerify('198#########00#'),
         ]);
     }
@@ -67,7 +67,7 @@ class UserFactory extends Factory
     public function mahasiswa(): static
     {
         return $this->state(fn (array $attributes) => [
-            'role'    => 'mahasiswa',
+            'role' => 'mahasiswa',
             'nim_nip' => fake()->unique()->numerify('20220801######'),
         ]);
     }

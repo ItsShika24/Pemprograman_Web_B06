@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreMaterialRequest;
 use App\Models\Course;
 use App\Models\Material;
-use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -43,9 +42,9 @@ class MaterialController extends Controller
         $mimeType = null;
 
         if ($validated['type'] === 'file' && $request->hasFile('file')) {
-            $uploaded     = $request->file('file');
+            $uploaded = $request->file('file');
             // Simpan ke disk privat 'local' dengan nama acak (Modul 9.1)
-            $filePath     = $uploaded->store("materials/{$course->id}", 'local');
+            $filePath = $uploaded->store("materials/{$course->id}", 'local');
             if (! $filePath) {
                 throw new RuntimeException('Berkas materi gagal disimpan.');
             }

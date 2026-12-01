@@ -31,7 +31,7 @@ class GradeGivenNotification extends Notification implements ShouldQueue
 
     /**
      * Payload notifikasi yang disimpan ke tabel `notifications`.
-     * 
+     *
      * KEAMANAN & PRIVASI (Modul Minggu 10 Poin 8):
      * DILARANG KERAS menyimpan nilai angka ('score') atau isi umpan balik ('feedback') di sini!
      * Kolom data notifikasi bersifat unencrypted. Mahasiswa diarahkan untuk melihat nilai
@@ -45,13 +45,13 @@ class GradeGivenNotification extends Notification implements ShouldQueue
         $assignmentTitle = $assignment?->title ?? 'Tugas';
 
         return [
-            'submission_id'    => $this->submission->id,
-            'assignment_id'    => $assignment?->id,
-            'course_name'      => $courseName,
+            'submission_id' => $this->submission->id,
+            'assignment_id' => $assignment?->id,
+            'course_name' => $courseName,
             'assignment_title' => $assignmentTitle,
-            'type'             => 'grade_submitted',
-            'message'          => "Nilai untuk tugas '{$assignmentTitle}' pada mata kuliah {$courseName} telah diperbarui oleh dosen.",
-            'url'              => route('submissions.show', $this->submission->id, false),
+            'type' => 'grade_submitted',
+            'message' => "Nilai untuk tugas '{$assignmentTitle}' pada mata kuliah {$courseName} telah diperbarui oleh dosen.",
+            'url' => route('submissions.show', $this->submission->id, false),
         ];
     }
 }

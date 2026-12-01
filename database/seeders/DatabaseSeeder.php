@@ -35,10 +35,10 @@ class DatabaseSeeder extends Seeder
         $admin = User::firstOrCreate(
             ['email' => 'admin@kampuslms.test'],
             [
-                'name'              => 'Budi Santoso (Admin)',
-                'role'              => 'admin',
-                'nim_nip'           => null,
-                'password'          => Hash::make('password'),
+                'name' => 'Budi Santoso (Admin)',
+                'role' => 'admin',
+                'nim_nip' => null,
+                'password' => Hash::make('password'),
                 'email_verified_at' => now(),
             ]
         );
@@ -46,18 +46,18 @@ class DatabaseSeeder extends Seeder
         // 3 Dosen dengan nama orang Indonesia dan gelar akademik
         $lecturersData = [
             [
-                'name'    => 'Dr. Ir. Bambang Hermanto, M.Kom.',
-                'email'   => 'dosen@kampuslms.test', // Akun demo dosen
+                'name' => 'Dr. Ir. Bambang Hermanto, M.Kom.',
+                'email' => 'dosen@kampuslms.test', // Akun demo dosen
                 'nim_nip' => '197508122003121001',
             ],
             [
-                'name'    => 'Siti Rahmawati, S.Kom., M.Cs.',
-                'email'   => 'siti.rahmawati@kampuslms.test',
+                'name' => 'Siti Rahmawati, S.Kom., M.Cs.',
+                'email' => 'siti.rahmawati@kampuslms.test',
                 'nim_nip' => '198203152008122002',
             ],
             [
-                'name'    => 'Ahmad Fauzi, S.T., M.T.',
-                'email'   => 'ahmad.fauzi@kampuslms.test',
+                'name' => 'Ahmad Fauzi, S.T., M.T.',
+                'email' => 'ahmad.fauzi@kampuslms.test',
                 'nim_nip' => '198711202015041003',
             ],
         ];
@@ -67,10 +67,10 @@ class DatabaseSeeder extends Seeder
             $lecturer = User::firstOrCreate(
                 ['email' => $lec['email']],
                 [
-                    'name'              => $lec['name'],
-                    'role'              => 'dosen',
-                    'nim_nip'           => $lec['nim_nip'],
-                    'password'          => Hash::make('password'),
+                    'name' => $lec['name'],
+                    'role' => 'dosen',
+                    'nim_nip' => $lec['nim_nip'],
+                    'password' => Hash::make('password'),
                     'email_verified_at' => now(),
                 ]
             );
@@ -81,10 +81,10 @@ class DatabaseSeeder extends Seeder
         $demoStudent = User::firstOrCreate(
             ['email' => 'mahasiswa@kampuslms.test'],
             [
-                'name'              => 'Muhammad Rizky Pratama',
-                'role'              => 'mahasiswa',
-                'nim_nip'           => '20210801001',
-                'password'          => Hash::make('password'),
+                'name' => 'Muhammad Rizky Pratama',
+                'role' => 'mahasiswa',
+                'nim_nip' => '20210801001',
+                'password' => Hash::make('password'),
                 'email_verified_at' => now(),
             ]
         );
@@ -96,127 +96,127 @@ class DatabaseSeeder extends Seeder
         // ── 2. MATA KULIAH SISTEM INFORMASI ───────────────────────────────
         $siCoursesData = [
             [
-                'code'        => 'SI101',
-                'name'        => 'Pengantar Sistem Informasi',
-                'sks'         => 3,
+                'code' => 'SI101',
+                'name' => 'Pengantar Sistem Informasi',
+                'sks' => 3,
                 'lecturer_id' => $dosenList[0]->id,
-                'status'      => 'active',
+                'status' => 'active',
                 'description' => 'Membahas konsep dasar sistem informasi, peranan teknologi informasi dalam keunggulan kompetitif organisasi bisnis, komponen sistem komputer, dan strategi transformasi digital enterprise.',
                 'assignments' => [
                     [
-                        'title'        => 'Tugas 1: Studi Kasus Peranan SI dalam Industri Ritel',
+                        'title' => 'Tugas 1: Studi Kasus Peranan SI dalam Industri Ritel',
                         'instructions' => 'Analisis implementasi sistem informasi pada salah satu ritel modern di Indonesia. Jelaskan bagaimana TI memberikan keunggulan kompetitif. Unggah berkas dalam format PDF.',
-                        'state'        => 'pastDeadline',
+                        'state' => 'pastDeadline',
                     ],
                     [
-                        'title'        => 'Tugas 2: Evaluasi Model Bisnis E-Commerce Nasional',
+                        'title' => 'Tugas 2: Evaluasi Model Bisnis E-Commerce Nasional',
                         'instructions' => 'Pilihlah salah satu platform e-commerce di Indonesia. Lakukan evaluasi arsitektur proses bisnis dan berikan analisis SWOT terhadap sistem informasi mereka.',
-                        'state'        => 'active',
+                        'state' => 'active',
                     ],
                     [
-                        'title'        => 'Tugas 3: Usulan Inovasi SI Sektor Pelayanan Publik',
+                        'title' => 'Tugas 3: Usulan Inovasi SI Sektor Pelayanan Publik',
                         'instructions' => 'Buat proposal ringkas perancangan inovasi sistem informasi untuk mengatasi kendala pelayanan publik di instansi pemerintah daerah setempat.',
-                        'state'        => 'draft',
+                        'state' => 'draft',
                     ],
                 ],
             ],
             [
-                'code'        => 'SI201',
-                'name'        => 'Analisis dan Perancangan Sistem Informasi',
-                'sks'         => 4,
+                'code' => 'SI201',
+                'name' => 'Analisis dan Perancangan Sistem Informasi',
+                'sks' => 4,
                 'lecturer_id' => $dosenList[1]->id,
-                'status'      => 'active',
+                'status' => 'active',
                 'description' => 'Metodologi analisis dan perancangan sistem berbasis UML (Unified Modeling Language), pemodelan use case, activity diagram, sequence diagram, perancangan antarmuka pengguna (UI/UX), serta spesifikasi kebutuhan perangkat lunak.',
                 'assignments' => [
                     [
-                        'title'        => 'Tugas 1: Penyusunan Dokumen Spesifikasi Kebutuhan Perangkat Lunak (SKPL)',
+                        'title' => 'Tugas 1: Penyusunan Dokumen Spesifikasi Kebutuhan Perangkat Lunak (SKPL)',
                         'instructions' => 'Susun dokumen SKPL / SRS sesuai standar IEEE 830 berdasarkan studi kasus yang telah ditentukan. Identifikasi kebutuhan fungsional dan non-fungsional sistem secara terstruktur.',
-                        'state'        => 'pastDeadline',
+                        'state' => 'pastDeadline',
                     ],
                     [
-                        'title'        => 'Tugas 2: Pemodelan UML: Use Case Diagram dan Skenario Naratif',
+                        'title' => 'Tugas 2: Pemodelan UML: Use Case Diagram dan Skenario Naratif',
                         'instructions' => 'Gambarkan Use Case Diagram sistem dan tuliskan Use Case Narrative untuk minimal 3 proses utama. Sertakan pula Activity Diagram untuk alur proses kritis.',
-                        'state'        => 'active',
+                        'state' => 'active',
                     ],
                     [
-                        'title'        => 'Tugas 3: Desain Prototipe UI/UX Interaktif High-Fidelity',
+                        'title' => 'Tugas 3: Desain Prototipe UI/UX Interaktif High-Fidelity',
                         'instructions' => 'Rancang antarmuka sistem (UI/UX) interaktif menggunakan alat prototyping seperti Figma. Sertakan tautan prototipe yang dapat dicoba pada dokumen PDF.',
-                        'state'        => 'draft',
+                        'state' => 'draft',
                     ],
                 ],
             ],
             [
-                'code'        => 'SI202',
-                'name'        => 'Sistem Manajemen Basis Data',
-                'sks'         => 3,
+                'code' => 'SI202',
+                'name' => 'Sistem Manajemen Basis Data',
+                'sks' => 3,
                 'lecturer_id' => $dosenList[2]->id,
-                'status'      => 'active',
+                'status' => 'active',
                 'description' => 'Konsep dasar basis data relasional, pemodelan Entity-Relationship Diagram (ERD), normalisasi data (1NF sampai 3NF), perancangan skema relasional, manipulasi data menggunakan Structured Query Language (SQL), indexing, dan administrasi database.',
                 'assignments' => [
                     [
-                        'title'        => 'Tugas 1: Pemodelan Konseptual ERD dan Normalisasi Basis Data Hingga 3NF',
+                        'title' => 'Tugas 1: Pemodelan Konseptual ERD dan Normalisasi Basis Data Hingga 3NF',
                         'instructions' => 'Buat Entity Relationship Diagram (ERD) lengkap dengan entitas, atribut kunci, dan kardinalitas. Lakukan proses normalisasi bertahap dari unnormalized data hingga 3NF.',
-                        'state'        => 'pastDeadline',
+                        'state' => 'pastDeadline',
                     ],
                     [
-                        'title'        => 'Tugas 2: Implementasi Skrip DDL dan Kueri SQL Lanjut (Join & Subquery)',
+                        'title' => 'Tugas 2: Implementasi Skrip DDL dan Kueri SQL Lanjut (Join & Subquery)',
                         'instructions' => 'Tuliskan perintah DDL untuk pembuatan tabel dan relasi foreign key, lalu selesaikan 10 skenario kueri SQL menggunakan multi-table JOIN, GROUP BY, dan subqueries.',
-                        'state'        => 'active',
+                        'state' => 'active',
                     ],
                     [
-                        'title'        => 'Tugas 3: Optimasi Performa Query Menggunakan Indexing dan Stored Procedure',
+                        'title' => 'Tugas 3: Optimasi Performa Query Menggunakan Indexing dan Stored Procedure',
                         'instructions' => 'Lakukan benchmarking kecepatan kueri sebelum dan sesudah penambahan indeks B-Tree. Rancang minimal dua Stored Procedure untuk transaksi data penting.',
-                        'state'        => 'draft',
+                        'state' => 'draft',
                     ],
                 ],
             ],
             [
-                'code'        => 'SI301',
-                'name'        => 'Manajemen Proyek Sistem Informasi',
-                'sks'         => 3,
+                'code' => 'SI301',
+                'name' => 'Manajemen Proyek Sistem Informasi',
+                'sks' => 3,
                 'lecturer_id' => $dosenList[0]->id,
-                'status'      => 'active',
+                'status' => 'active',
                 'description' => 'Prinsip manajemen proyek TI berbasis kerangka kerja PMBOK dan Agile/Scrum. Topik mencakup perencanaan proyek, Work Breakdown Structure (WBS), estimasi jadwal dan anggaran, manajemen risiko sistem, serta kepemimpinan tim pengembang.',
                 'assignments' => [
                     [
-                        'title'        => 'Tugas 1: Penyusunan Project Charter dan Analisis Matriks Stakeholder',
+                        'title' => 'Tugas 1: Penyusunan Project Charter dan Analisis Matriks Stakeholder',
                         'instructions' => 'Susun dokumen Project Charter lengkap dengan tujuan bisnis proyek, kriteria sukses, batasan anggaran, serta matriks pemangku kepentingan (power/interest grid).',
-                        'state'        => 'pastDeadline',
+                        'state' => 'pastDeadline',
                     ],
                     [
-                        'title'        => 'Tugas 2: Pembuatan Work Breakdown Structure (WBS) dan Gantt Chart',
+                        'title' => 'Tugas 2: Pembuatan Work Breakdown Structure (WBS) dan Gantt Chart',
                         'instructions' => 'Rinci seluruh aktivitas proyek perangkat lunak ke dalam struktur hierarki WBS level 3. Hitung Critical Path dan sajikan jadwal dalam bentuk Gantt Chart.',
-                        'state'        => 'active',
+                        'state' => 'active',
                     ],
                     [
-                        'title'        => 'Tugas 3: Penyusunan Risk Register dan Perencanaan Mitigasi Risiko TI',
+                        'title' => 'Tugas 3: Penyusunan Risk Register dan Perencanaan Mitigasi Risiko TI',
                         'instructions' => 'Identifikasi 8 risiko potensial pada proyek implementasi sistem informasi. Nilai skor risiko dan tentukan tindakan pencegahan serta contingency plan.',
-                        'state'        => 'draft',
+                        'state' => 'draft',
                     ],
                 ],
             ],
             [
-                'code'        => 'SI302',
-                'name'        => 'Enterprise Resource Planning (ERP)',
-                'sks'         => 3,
+                'code' => 'SI302',
+                'name' => 'Enterprise Resource Planning (ERP)',
+                'sks' => 3,
                 'lecturer_id' => $dosenList[1]->id,
-                'status'      => 'active',
+                'status' => 'active',
                 'description' => 'Konsep dan implementasi sistem enterprise terintegrasi yang mencakup siklus rantai pasok (supply chain), modul pengadaan, penjualan, akuntansi finansial, serta simulasi proses bisnis korporasi.',
                 'assignments' => [
                     [
-                        'title'        => 'Tugas 1: Analisis Alur Proses Bisnis Procure-to-Pay (P2P)',
+                        'title' => 'Tugas 1: Analisis Alur Proses Bisnis Procure-to-Pay (P2P)',
                         'instructions' => 'Petakan alur bisnis Procure-to-Pay end-to-end mulai dari Purchase Requisition, PO, Goods Receipt, hingga Vendor Invoice. Jelaskan integrasi antar-modul ERP.',
-                        'state'        => 'pastDeadline',
+                        'state' => 'pastDeadline',
                     ],
                     [
-                        'title'        => 'Tugas 2: Simulasi Konfigurasi Modul Sales dan Distribusi ERP',
+                        'title' => 'Tugas 2: Simulasi Konfigurasi Modul Sales dan Distribusi ERP',
                         'instructions' => 'Lakukan input master data pelanggan dan produk pada sistem ERP. Jalankan simulasi transaksi Order-to-Cash dan dokumentasikan setiap langkahnya.',
-                        'state'        => 'active',
+                        'state' => 'active',
                     ],
                     [
-                        'title'        => 'Tugas 3: Analisis Dashboard Kinerja Operasional dan Finansial ERP',
+                        'title' => 'Tugas 3: Analisis Dashboard Kinerja Operasional dan Finansial ERP',
                         'instructions' => 'Rancang format laporan analitik eksekutif berbasis data modul penjualan dan persediaan pada sistem ERP untuk mendukung pengambilan keputusan manajemen.',
-                        'state'        => 'draft',
+                        'state' => 'draft',
                     ],
                 ],
             ],
@@ -260,9 +260,9 @@ class DatabaseSeeder extends Seeder
                 $factoryState = $task['state'];
 
                 Assignment::factory()->{$factoryState}()->create([
-                    'course_id'    => $course->id,
-                    'created_by'   => $course->lecturer_id,
-                    'title'        => $task['title'],
+                    'course_id' => $course->id,
+                    'created_by' => $course->lecturer_id,
+                    'title' => $task['title'],
                     'instructions' => $task['instructions'],
                 ]);
             }
@@ -288,14 +288,14 @@ class DatabaseSeeder extends Seeder
 
                 $submission = Submission::factory()->create([
                     'assignment_id' => $assignment->id,
-                    'user_id'       => $student->id,
+                    'user_id' => $student->id,
                 ]);
 
                 $createdSubmissions->push([
-                    'id'            => $submission->id,
+                    'id' => $submission->id,
                     'assignment_id' => $assignment->id,
-                    'user_id'       => $student->id,
-                    'created_by'    => $assignment->created_by,
+                    'user_id' => $student->id,
+                    'created_by' => $assignment->created_by,
                 ]);
             }
         }
@@ -310,8 +310,8 @@ class DatabaseSeeder extends Seeder
         foreach ($toGrade as $submission) {
             Grade::factory()->create([
                 'submission_id' => $submission->id,
-                'graded_by'     => $submission->assignment->created_by,
-                'graded_at'     => now()->subDays(rand(1, 30)),
+                'graded_by' => $submission->assignment->created_by,
+                'graded_at' => now()->subDays(rand(1, 30)),
             ]);
         }
 
@@ -320,11 +320,11 @@ class DatabaseSeeder extends Seeder
             Announcement::firstOrCreate(
                 [
                     'course_id' => $course->id,
-                    'title'     => "Selamat Datang di Kelas {$course->code}",
+                    'title' => "Selamat Datang di Kelas {$course->code}",
                 ],
                 [
-                    'user_id'   => $course->lecturer_id,
-                    'content'   => "Silakan mengunduh silabus pada tab Materi dan memantau tenggat waktu tugas secara berkala di kelas {$course->name}.",
+                    'user_id' => $course->lecturer_id,
+                    'content' => "Silakan mengunduh silabus pada tab Materi dan memantau tenggat waktu tugas secara berkala di kelas {$course->name}.",
                     'is_pinned' => true,
                 ]
             );

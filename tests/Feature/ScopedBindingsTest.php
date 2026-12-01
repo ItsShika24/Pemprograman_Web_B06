@@ -23,7 +23,7 @@ class ScopedBindingsTest extends TestCase
         $dosen = User::factory()->dosen()->create();
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
         ]);
 
@@ -40,7 +40,7 @@ class ScopedBindingsTest extends TestCase
         $course1 = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $course2 = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment2 = Assignment::factory()->create([
-            'course_id'  => $course2->id,
+            'course_id' => $course2->id,
             'created_by' => $dosen->id,
         ]);
 
@@ -57,11 +57,11 @@ class ScopedBindingsTest extends TestCase
         $course1 = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $course2 = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment1 = Assignment::factory()->create([
-            'course_id'  => $course1->id,
+            'course_id' => $course1->id,
             'created_by' => $dosen->id,
         ]);
         $assignment2 = Assignment::factory()->create([
-            'course_id'  => $course2->id,
+            'course_id' => $course2->id,
             'created_by' => $dosen->id,
         ]);
 
@@ -76,4 +76,3 @@ class ScopedBindingsTest extends TestCase
             ->assertStatus(404);
     }
 }
-

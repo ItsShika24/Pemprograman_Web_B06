@@ -5,12 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
-use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 
 class CourseController extends Controller
 {
@@ -35,8 +33,7 @@ class CourseController extends Controller
                         ->orWhere('code', 'like', '%'.$request->q.'%');
                 });
             })
-            ->when($request->filled('status'), fn ($query) =>
-                $query->where('status', $request->status))
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->status))
             ->latest()
             ->paginate(15)
             ->withQueryString();

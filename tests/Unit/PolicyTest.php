@@ -5,7 +5,6 @@ namespace Tests\Unit;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Grade;
-use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -61,7 +60,7 @@ class PolicyTest extends TestCase
 
         $submissionA = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $studentA->id,
+            'user_id' => $studentA->id,
         ]);
 
         // Student A can view their own submission
@@ -91,15 +90,15 @@ class PolicyTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $draftAssignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'draft',
+            'status' => 'draft',
         ]);
 
         $activeAssignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'active',
+            'status' => 'active',
         ]);
 
         // Student cannot view draft assignment even if enrolled

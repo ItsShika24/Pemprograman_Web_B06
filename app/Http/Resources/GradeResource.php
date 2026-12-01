@@ -15,15 +15,15 @@ class GradeResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'            => $this->id,
+            'id' => $this->id,
             'submission_id' => $this->submission_id,
-            'graded_by'     => $this->graded_by,
-            'score'         => (float) $this->score,
-            'feedback'      => $this->feedback,
-            'graded_at'     => $this->graded_at?->toIso8601String(),
-            'grader'        => new UserResource($this->whenLoaded('grader')),
-            'submission'    => new SubmissionResource($this->whenLoaded('submission')),
-            'created_at'    => $this->created_at?->toIso8601String(),
+            'graded_by' => $this->graded_by,
+            'score' => (float) $this->score,
+            'feedback' => $this->feedback,
+            'graded_at' => $this->graded_at?->toIso8601String(),
+            'grader' => new UserResource($this->whenLoaded('grader')),
+            'submission' => new SubmissionResource($this->whenLoaded('submission')),
+            'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
 }

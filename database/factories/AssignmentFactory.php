@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Assignment;
+use App\Models\Course;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -36,14 +38,14 @@ class AssignmentFactory extends Factory
     public function definition(): array
     {
         return [
-            'course_id'    => \App\Models\Course::factory(),
-            'created_by'   => \App\Models\User::factory(),
-            'title'        => fake()->randomElement(static::$assignmentTitles),
+            'course_id' => Course::factory(),
+            'created_by' => User::factory(),
+            'title' => fake()->randomElement(static::$assignmentTitles),
             'instructions' => 'Selesaikan tugas sesuai dengan instruksi modul perkuliahan. Buat laporan analisis terstruktur dan kumpulkan dalam format dokumen PDF sebelum batas waktu yang telah ditentukan.',
-            'due_at'       => fake()->dateTimeBetween('-1 month', '+1 month'),
-            'max_score'    => 100,
-            'allow_late'   => fake()->boolean(),
-            'status'       => fake()->randomElement(['draft', 'active', 'closed']),
+            'due_at' => fake()->dateTimeBetween('-1 month', '+1 month'),
+            'max_score' => 100,
+            'allow_late' => fake()->boolean(),
+            'status' => fake()->randomElement(['draft', 'active', 'closed']),
         ];
     }
 

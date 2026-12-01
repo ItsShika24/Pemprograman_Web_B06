@@ -20,8 +20,8 @@ class StoreAnnouncementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'     => ['required', 'string', 'max:255'],
-            'content'   => ['required', 'string', 'max:5000'],
+            'title' => ['required', 'string', 'max:255'],
+            'content' => ['required', 'string', 'max:5000'],
             'is_pinned' => ['nullable', 'boolean'],
         ];
     }
@@ -29,10 +29,10 @@ class StoreAnnouncementRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required'   => 'Judul pengumuman wajib diisi.',
-            'title.max'        => 'Judul pengumuman maksimal 255 karakter.',
+            'title.required' => 'Judul pengumuman wajib diisi.',
+            'title.max' => 'Judul pengumuman maksimal 255 karakter.',
             'content.required' => 'Isi pengumuman wajib diisi.',
-            'content.max'      => 'Isi pengumuman maksimal 5000 karakter.',
+            'content.max' => 'Isi pengumuman maksimal 5000 karakter.',
         ];
     }
 }

@@ -19,13 +19,12 @@ class UserController extends Controller
         $users = User::query()
             ->when($request->filled('q'), function ($query) use ($request) {
                 $query->where(function ($q) use ($request) {
-                    $q->where('name', 'like', '%' . $request->q . '%')
-                      ->orWhere('email', 'like', '%' . $request->q . '%')
-                      ->orWhere('nim_nip', 'like', '%' . $request->q . '%');
+                    $q->where('name', 'like', '%'.$request->q.'%')
+                        ->orWhere('email', 'like', '%'.$request->q.'%')
+                        ->orWhere('nim_nip', 'like', '%'.$request->q.'%');
                 });
             })
-            ->when($request->filled('role'), fn ($query) =>
-                $query->where('role', $request->role))
+            ->when($request->filled('role'), fn ($query) => $query->where('role', $request->role))
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -64,9 +63,9 @@ class UserController extends Controller
         $validated = $request->validated();
 
         $user = new User([
-            'name'     => $validated['name'],
-            'email'    => $validated['email'],
-            'nim_nip'  => $validated['nim_nip'] ?? null,
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'nim_nip' => $validated['nim_nip'] ?? null,
             'password' => Hash::make($validated['password']),
         ]);
         $user->role = $validated['role'];
@@ -95,13 +94,13 @@ class UserController extends Controller
         $validated = $request->validated();
 
         $user->fill([
-            'name'    => $validated['name'],
-            'email'   => $validated['email'],
+            'name' => $validated['name'],
+            'email' => $validated['email'],
             'nim_nip' => $validated['nim_nip'] ?? null,
         ]);
         $user->role = $validated['role'];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);
         }
 

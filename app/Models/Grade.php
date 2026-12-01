@@ -20,8 +20,8 @@ class Grade extends Model
     protected function casts(): array
     {
         return [
-            'score'      => 'decimal:2',
-            'graded_at'  => 'datetime',
+            'score' => 'decimal:2',
+            'graded_at' => 'datetime',
         ];
     }
 

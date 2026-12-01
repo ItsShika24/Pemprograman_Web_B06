@@ -31,15 +31,15 @@ class NewAnnouncementNotification extends Notification implements ShouldQueue
 
         return [
             'announcement_id' => $this->announcement->id,
-            'course_id'       => $this->announcement->course_id,
-            'course_name'     => $courseName,
-            'title'           => $this->announcement->title,
-            'author_name'     => $authorName,
-            'type'            => 'announcement_created',
-            'message'         => "Pengumuman baru '{$this->announcement->title}' pada {$courseName} oleh {$authorName}.",
-            'url'             => route('mata-kuliah.show', [
+            'course_id' => $this->announcement->course_id,
+            'course_name' => $courseName,
+            'title' => $this->announcement->title,
+            'author_name' => $authorName,
+            'type' => 'announcement_created',
+            'message' => "Pengumuman baru '{$this->announcement->title}' pada {$courseName} oleh {$authorName}.",
+            'url' => route('mata-kuliah.show', [
                 'course' => $this->announcement->course_id,
-                'tab'    => 'pengumuman',
+                'tab' => 'pengumuman',
             ], false),
         ];
     }

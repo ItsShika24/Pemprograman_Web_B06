@@ -12,10 +12,7 @@ class EnsureUserHasRole
     /**
      * Menangani request yang masuk untuk memeriksa hak akses peran (role).
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @param  string  ...$roles  Daftar role yang diizinkan (contoh: 'admin', 'dosen')
-     * @return \Symfony\Component\HttpFoundation\Response
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {

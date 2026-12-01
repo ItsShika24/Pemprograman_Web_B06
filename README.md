@@ -204,6 +204,7 @@ bash scripts/test-api.sh
 - [`docs/performa.md`](docs/performa.md) : Pengukuran jumlah kueri sebelum/sesudah optimisasi, caching, dan analisis `EXPLAIN`.
 - [`docs/deployment.md`](docs/deployment.md) : Panduan setup server produksi, konfigurasi Supervisor/Nginx, serta catatan kendala.
 - [`docs/debugging.md`](docs/debugging.md) : Dokumentasi investigasi sistematis 3 studi kasus bug nyata proyek.
-- `docs/integrasi.md` : Hasil uji alur penuh di server produksi *(akan dilengkapi pada tahap integrasi akhir)*.
+- [`docs/integrasi.md`](docs/integrasi.md) : Dokumentasi verifikasi endpoint produksi live dan hasil uji alur penuh 7 langkah *end-to-end*.
+- [`docs/LAPORAN_PROYEK.md`](docs/LAPORAN_PROYEK.md) : Laporan akhir proyek komprehensif 10 bab (Perancangan, Keamanan, Pengujian, Deployment, & Refleksi Tim).
 - [`scripts/`](scripts/) : Skrip pengujian otomatis cURL (`test-api.sh` & `test-authz.sh`) dan konfigurasi server.
 - [`docs/Minggu1/`](docs/Minggu1/) s/d [`docs/Minggu15/`](docs/Minggu15/) : Laporan berkala pelaksanaan praktikum tiap anggota.

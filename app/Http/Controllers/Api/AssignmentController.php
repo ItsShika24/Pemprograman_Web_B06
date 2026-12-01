@@ -28,14 +28,14 @@ class AssignmentController extends Controller
         }
 
         $validated = $request->validate([
-            'course_id'    => ['required', 'exists:courses,id'],
-            'title'        => ['required', 'string', 'max:255'],
+            'course_id' => ['required', 'exists:courses,id'],
+            'title' => ['required', 'string', 'max:255'],
             'instructions' => ['nullable', 'string'],
-            'due_at'       => ['required', 'date'],
-            'max_score'    => ['nullable', 'numeric', 'min:1', 'max:100'],
-            'allow_late'   => ['nullable', 'boolean'],
-            'status'       => ['required', 'in:draft,published,active,closed'],
-            'week_number'  => ['nullable', 'integer', 'between:1,16'],
+            'due_at' => ['required', 'date'],
+            'max_score' => ['nullable', 'numeric', 'min:1', 'max:100'],
+            'allow_late' => ['nullable', 'boolean'],
+            'status' => ['required', 'in:draft,published,active,closed'],
+            'week_number' => ['nullable', 'integer', 'between:1,16'],
         ]);
 
         $course = Course::findOrFail($validated['course_id']);
@@ -47,7 +47,7 @@ class AssignmentController extends Controller
         $assignment = Assignment::create([
             ...$validated,
             'created_by' => $user->id,
-            'max_score'  => $request->input('max_score', 100),
+            'max_score' => $request->input('max_score', 100),
             'allow_late' => $request->boolean('allow_late', true),
         ]);
 
@@ -70,13 +70,13 @@ class AssignmentController extends Controller
         $this->authorizeAssignmentManagement($request->user(), $assignment);
 
         $validated = $request->validate([
-            'title'        => ['sometimes', 'required', 'string', 'max:255'],
+            'title' => ['sometimes', 'required', 'string', 'max:255'],
             'instructions' => ['sometimes', 'nullable', 'string'],
-            'due_at'       => ['sometimes', 'required', 'date'],
-            'max_score'    => ['sometimes', 'numeric', 'min:1', 'max:100'],
-            'allow_late'   => ['sometimes', 'boolean'],
-            'status'       => ['sometimes', 'required', 'in:draft,published,active,closed'],
-            'week_number'  => ['nullable', 'integer', 'between:1,16'],
+            'due_at' => ['sometimes', 'required', 'date'],
+            'max_score' => ['sometimes', 'numeric', 'min:1', 'max:100'],
+            'allow_late' => ['sometimes', 'boolean'],
+            'status' => ['sometimes', 'required', 'in:draft,published,active,closed'],
+            'week_number' => ['nullable', 'integer', 'between:1,16'],
         ]);
 
         $wasDraft = $assignment->status === 'draft';

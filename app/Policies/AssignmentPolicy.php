@@ -29,7 +29,7 @@ class AssignmentPolicy
         }
 
         $course = $assignment->course;
-        if (!$course) {
+        if (! $course) {
             return false;
         }
 
@@ -111,6 +111,7 @@ class AssignmentPolicy
         }
 
         $course = $assignment->course;
+
         return $course && $course->students()->whereKey($user->id)->exists();
     }
 }

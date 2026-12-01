@@ -24,14 +24,14 @@ class AssignmentApiTest extends TestCase
         Sanctum::actingAs($dosen, ['*']);
 
         $payload = [
-            'course_id'    => $course->id,
-            'title'        => 'Tugas 1: Analisis Basis Data',
+            'course_id' => $course->id,
+            'title' => 'Tugas 1: Analisis Basis Data',
             'instructions' => 'Buatlah ERD dan normalisasi hingga 3NF.',
-            'due_at'       => now()->addDays(7)->toDateTimeString(),
-            'max_score'    => 100,
-            'allow_late'   => true,
-            'status'       => 'published',
-            'week_number'  => 1,
+            'due_at' => now()->addDays(7)->toDateTimeString(),
+            'max_score' => 100,
+            'allow_late' => true,
+            'status' => 'published',
+            'week_number' => 1,
         ];
 
         $response = $this->postJson('/api/v1/assignments', $payload);
@@ -51,11 +51,11 @@ class AssignmentApiTest extends TestCase
         Sanctum::actingAs($mahasiswa, ['*']);
 
         $response = $this->postJson('/api/v1/assignments', [
-            'course_id'    => $course->id,
-            'title'        => 'Tugas Ilegal',
+            'course_id' => $course->id,
+            'title' => 'Tugas Ilegal',
             'instructions' => 'Tidak boleh dibuat mahasiswa',
-            'due_at'       => now()->addDays(3)->toDateTimeString(),
-            'status'       => 'published',
+            'due_at' => now()->addDays(3)->toDateTimeString(),
+            'status' => 'published',
         ]);
 
         $response->assertStatus(403)
@@ -71,11 +71,11 @@ class AssignmentApiTest extends TestCase
         Sanctum::actingAs($dosenA, ['*']);
 
         $response = $this->postJson('/api/v1/assignments', [
-            'course_id'    => $courseB->id,
-            'title'        => 'Tugas Liar',
+            'course_id' => $courseB->id,
+            'title' => 'Tugas Liar',
             'instructions' => 'Mencoba membuat tugas di MK dosen lain',
-            'due_at'       => now()->addDays(3)->toDateTimeString(),
-            'status'       => 'published',
+            'due_at' => now()->addDays(3)->toDateTimeString(),
+            'status' => 'published',
         ]);
 
         $response->assertStatus(403)
@@ -87,9 +87,9 @@ class AssignmentApiTest extends TestCase
         $dosen = User::factory()->dosen()->create();
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'title'      => 'Judul Awal',
+            'title' => 'Judul Awal',
         ]);
 
         Sanctum::actingAs($dosen, ['*']);
@@ -108,7 +108,7 @@ class AssignmentApiTest extends TestCase
         $dosenB = User::factory()->dosen()->create();
         $courseB = Course::factory()->create(['lecturer_id' => $dosenB->id]);
         $assignmentB = Assignment::factory()->create([
-            'course_id'  => $courseB->id,
+            'course_id' => $courseB->id,
             'created_by' => $dosenB->id,
         ]);
 
@@ -127,7 +127,7 @@ class AssignmentApiTest extends TestCase
         $dosen = User::factory()->dosen()->create();
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
         ]);
 
@@ -144,19 +144,19 @@ class AssignmentApiTest extends TestCase
         $dosen = User::factory()->dosen()->create();
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
         ]);
 
         $student = User::factory()->create(['role' => 'mahasiswa']);
         Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => 'submissions/test.pdf',
+            'user_id' => $student->id,
+            'file_path' => 'submissions/test.pdf',
             'original_name' => 'test.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         Sanctum::actingAs($dosen, ['*']);
@@ -174,7 +174,7 @@ class AssignmentApiTest extends TestCase
         $mahasiswa = User::factory()->create(['role' => 'mahasiswa']);
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
         ]);
 
@@ -198,9 +198,9 @@ class AssignmentApiTest extends TestCase
         // Create with nullable instructions & published status -> dispatches event
         $createResponse = $this->postJson('/api/v1/assignments', [
             'course_id' => $course->id,
-            'title'     => 'Tugas Tanpa Instruksi Awal',
-            'due_at'    => now()->addDays(5)->toDateTimeString(),
-            'status'    => 'published',
+            'title' => 'Tugas Tanpa Instruksi Awal',
+            'due_at' => now()->addDays(5)->toDateTimeString(),
+            'status' => 'published',
         ]);
 
         $createResponse->assertStatus(201);
@@ -209,9 +209,9 @@ class AssignmentApiTest extends TestCase
         // Create draft -> does not dispatch, then update to active -> dispatches event
         $draftResponse = $this->postJson('/api/v1/assignments', [
             'course_id' => $course->id,
-            'title'     => 'Tugas Draft',
-            'due_at'    => now()->addDays(5)->toDateTimeString(),
-            'status'    => 'draft',
+            'title' => 'Tugas Draft',
+            'due_at' => now()->addDays(5)->toDateTimeString(),
+            'status' => 'draft',
         ]);
 
         $draftResponse->assertStatus(201);

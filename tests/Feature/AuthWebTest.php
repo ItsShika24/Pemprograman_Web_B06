@@ -38,13 +38,13 @@ class AuthWebTest extends TestCase
     public function test_user_can_login_with_valid_credentials(): void
     {
         $user = User::factory()->create([
-            'email'    => 'testuser@kampuslms.test',
+            'email' => 'testuser@kampuslms.test',
             'password' => 'secret123',
-            'role'     => 'mahasiswa',
+            'role' => 'mahasiswa',
         ]);
 
         $response = $this->post('/login', [
-            'email'    => 'testuser@kampuslms.test',
+            'email' => 'testuser@kampuslms.test',
             'password' => 'secret123',
         ]);
 
@@ -55,12 +55,12 @@ class AuthWebTest extends TestCase
     public function test_user_cannot_login_with_invalid_password(): void
     {
         $user = User::factory()->create([
-            'email'    => 'testuser@kampuslms.test',
+            'email' => 'testuser@kampuslms.test',
             'password' => 'secret123',
         ]);
 
         $response = $this->from('/login')->post('/login', [
-            'email'    => 'testuser@kampuslms.test',
+            'email' => 'testuser@kampuslms.test',
             'password' => 'wrong-password',
         ]);
 
@@ -72,7 +72,7 @@ class AuthWebTest extends TestCase
     public function test_user_cannot_login_with_nonexistent_email(): void
     {
         $response = $this->from('/login')->post('/login', [
-            'email'    => 'nonexistent@kampuslms.test',
+            'email' => 'nonexistent@kampuslms.test',
             'password' => 'any-password',
         ]);
 

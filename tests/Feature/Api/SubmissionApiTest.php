@@ -28,10 +28,10 @@ class SubmissionApiTest extends TestCase
         $course->students()->attach($mahasiswa->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'published',
-            'due_at'     => now()->addDays(5),
+            'status' => 'published',
+            'due_at' => now()->addDays(5),
             'allow_late' => true,
         ]);
 
@@ -52,8 +52,8 @@ class SubmissionApiTest extends TestCase
 
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $mahasiswa->id,
-            'is_late'       => false,
+            'user_id' => $mahasiswa->id,
+            'is_late' => false,
         ]);
     }
 
@@ -66,10 +66,10 @@ class SubmissionApiTest extends TestCase
         $mahasiswa = User::factory()->create(['role' => 'mahasiswa']);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'published',
-            'due_at'     => now()->addDays(5),
+            'status' => 'published',
+            'due_at' => now()->addDays(5),
         ]);
 
         Sanctum::actingAs($mahasiswa, ['*']);
@@ -94,20 +94,20 @@ class SubmissionApiTest extends TestCase
         $course->students()->attach($mahasiswa->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'published',
-            'due_at'     => now()->addDays(5),
+            'status' => 'published',
+            'due_at' => now()->addDays(5),
         ]);
 
         $existingSubmission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $mahasiswa->id,
-            'file_path'     => 'submissions/old.pdf',
+            'user_id' => $mahasiswa->id,
+            'file_path' => 'submissions/old.pdf',
             'original_name' => 'old.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
         Storage::disk('local')->put($existingSubmission->file_path, 'Previous submission.');
 
@@ -142,10 +142,10 @@ class SubmissionApiTest extends TestCase
         $course->students()->attach($mahasiswa->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'published',
-            'due_at'     => now()->subDays(2),
+            'status' => 'published',
+            'due_at' => now()->subDays(2),
             'allow_late' => false,
         ]);
 
@@ -171,10 +171,10 @@ class SubmissionApiTest extends TestCase
         $course->students()->attach($mahasiswa->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'published',
-            'due_at'     => now()->subDays(2),
+            'status' => 'published',
+            'due_at' => now()->subDays(2),
             'allow_late' => true,
         ]);
 
@@ -195,27 +195,27 @@ class SubmissionApiTest extends TestCase
         $dosen = User::factory()->dosen()->create();
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'max_score'  => 100,
+            'max_score' => 100,
         ]);
 
         $student = User::factory()->create(['role' => 'mahasiswa']);
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => 'submissions/test.pdf',
+            'user_id' => $student->id,
+            'file_path' => 'submissions/test.pdf',
             'original_name' => 'test.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         Sanctum::actingAs($dosen, ['*']);
 
         // 1. Pertama kali dinilai -> 201 Created
         $response1 = $this->putJson("/api/v1/submissions/{$submission->id}/grade", [
-            'score'    => 85,
+            'score' => 85,
             'feedback' => 'Analisis cukup mendalam, pertahankan.',
         ]);
 
@@ -226,7 +226,7 @@ class SubmissionApiTest extends TestCase
 
         // 2. Pembaruan nilai (upsert) -> 200 OK
         $response2 = $this->putJson("/api/v1/submissions/{$submission->id}/grade", [
-            'score'    => 92,
+            'score' => 92,
             'feedback' => 'Revisi nilai setelah konfirmasi rubrik.',
         ]);
 
@@ -241,19 +241,19 @@ class SubmissionApiTest extends TestCase
         $dosenB = User::factory()->dosen()->create();
         $courseA = Course::factory()->create(['lecturer_id' => $dosenA->id]);
         $assignmentA = Assignment::factory()->create([
-            'course_id'  => $courseA->id,
+            'course_id' => $courseA->id,
             'created_by' => $dosenA->id,
         ]);
 
         $student = User::factory()->create(['role' => 'mahasiswa']);
         $submission = Submission::create([
             'assignment_id' => $assignmentA->id,
-            'user_id'       => $student->id,
-            'file_path'     => 'submissions/test.pdf',
+            'user_id' => $student->id,
+            'file_path' => 'submissions/test.pdf',
             'original_name' => 'test.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         Sanctum::actingAs($dosenB, ['*']);
@@ -271,19 +271,19 @@ class SubmissionApiTest extends TestCase
         $dosen = User::factory()->dosen()->create();
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
         ]);
 
         $student = User::factory()->create(['role' => 'mahasiswa']);
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => 'submissions/test.pdf',
+            'user_id' => $student->id,
+            'file_path' => 'submissions/test.pdf',
             'original_name' => 'test.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         Sanctum::actingAs($student, ['*']);
@@ -303,26 +303,26 @@ class SubmissionApiTest extends TestCase
         $dosen = User::factory()->dosen()->create();
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'max_score'  => 100,
+            'max_score' => 100,
         ]);
 
         $student = User::factory()->create(['role' => 'mahasiswa']);
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => 'submissions/test.pdf',
+            'user_id' => $student->id,
+            'file_path' => 'submissions/test.pdf',
             'original_name' => 'test.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         Sanctum::actingAs($dosen, ['*']);
 
         $this->putJson("/api/v1/submissions/{$submission->id}/grade", [
-            'score'    => 90,
+            'score' => 90,
             'feedback' => 'Bagus.',
         ])->assertStatus(201);
 

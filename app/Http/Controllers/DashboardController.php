@@ -36,7 +36,7 @@ class DashboardController extends Controller
         }
 
         // Hitung statistik & data sesuai role
-        $stats  = [];
+        $stats = [];
         $courses = collect();
         $recentSubmissions = collect();
 
@@ -48,19 +48,20 @@ class DashboardController extends Controller
                 // Semester unik: digit ratusan dari kode MK (SI101 → 1, SI201 → 2, dst.)
                 $semesterCount = $allCourses->map(function ($c) {
                     preg_match('/\d+/', $c->code, $m);
+
                     return $m ? (int) floor((int) $m[0] / 100) : 0;
                 })->unique()->filter()->count();
 
                 return [
-                    'mata_kuliah'     => $allCourses->count(),
-                    'semester'        => 'Ganjil',
-                    'total_sks'       => $allCourses->sum('sks'),
-                    'total_dosen'     => User::where('role', 'dosen')->count(),
+                    'mata_kuliah' => $allCourses->count(),
+                    'semester' => 'Ganjil',
+                    'total_sks' => $allCourses->sum('sks'),
+                    'total_dosen' => User::where('role', 'dosen')->count(),
                     'total_mahasiswa' => User::where('role', 'mahasiswa')->count(),
                 ];
             });
 
-            $courses  = $allCourses;
+            $courses = $allCourses;
             $allUsers = User::orderBy('role')->orderBy('name')->get();
             $recentSubmissions = Submission::with(['student', 'assignment.course', 'grade'])
                 ->latest('submitted_at')
@@ -77,18 +78,19 @@ class DashboardController extends Controller
             $stats = Cache::remember("dashboard.stats.user.{$activeUser->id}", now()->addMinutes(10), function () use ($myCourses) {
                 $semesterCount = $myCourses->map(function ($c) {
                     preg_match('/\d+/', $c->code, $m);
+
                     return $m ? (int) floor((int) $m[0] / 100) : 0;
                 })->unique()->filter()->count();
 
                 return [
-                    'mata_kuliah'     => $myCourses->count(),
-                    'semester'        => 'Ganjil',
-                    'total_sks'       => $myCourses->sum('sks'),
+                    'mata_kuliah' => $myCourses->count(),
+                    'semester' => 'Ganjil',
+                    'total_sks' => $myCourses->sum('sks'),
                     'total_mahasiswa' => $myCourses->sum('students_count'),
                 ];
             });
 
-            $courses  = $myCourses;
+            $courses = $myCourses;
             $allUsers = collect();
 
             $courseIds = $myCourses->pluck('id');
@@ -96,9 +98,9 @@ class DashboardController extends Controller
             $recentSubmissions = Submission::whereHas('assignment', function ($q) use ($courseIds) {
                 $q->whereIn('course_id', $courseIds);
             })->with(['student', 'assignment.course', 'grade'])
-              ->latest('submitted_at')
-              ->take(5)
-              ->get();
+                ->latest('submitted_at')
+                ->take(5)
+                ->get();
 
         } else {
             // Mahasiswa
@@ -112,9 +114,9 @@ class DashboardController extends Controller
                         },
                         'assignments as pending_assignments_count' => function ($q) use ($activeUser) {
                             $q->where('status', 'active')
-                              ->whereDoesntHave('submissions', function ($sub) use ($activeUser) {
-                                  $sub->where('user_id', $activeUser->id);
-                              });
+                                ->whereDoesntHave('submissions', function ($sub) use ($activeUser) {
+                                    $sub->where('user_id', $activeUser->id);
+                                });
                         },
                     ])
                     ->get()
@@ -125,18 +127,19 @@ class DashboardController extends Controller
             $stats = Cache::remember($cacheKey, now()->addMinutes(10), function () use ($myCourses) {
                 $semesterCount = $myCourses->map(function ($c) {
                     preg_match('/\d+/', $c->code, $m);
+
                     return $m ? (int) floor((int) $m[0] / 100) : 0;
                 })->unique()->filter()->count();
 
                 return [
                     'mata_kuliah' => $myCourses->count(),
-                    'semester'    => 'Ganjil',
-                    'total_sks'   => $myCourses->sum('sks'),
+                    'semester' => 'Ganjil',
+                    'total_sks' => $myCourses->sum('sks'),
                     'tugas_aktif' => $myCourses->sum('pending_assignments_count'),
                 ];
             });
 
-            $courses  = $myCourses;
+            $courses = $myCourses;
             $allUsers = collect();
 
             // MINGGU 11: Nilai mahasiswa DILARANG di-cache demi konsistensi data akademik
@@ -151,5 +154,4 @@ class DashboardController extends Controller
 
         return view('dashboard', compact('role', 'activeUser', 'stats', 'courses', 'allUsers', 'recentSubmissions'));
     }
-
 }

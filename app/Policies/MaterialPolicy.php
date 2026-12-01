@@ -29,7 +29,7 @@ class MaterialPolicy
         }
 
         $course = $material->course;
-        if (!$course) {
+        if (! $course) {
             return false;
         }
 

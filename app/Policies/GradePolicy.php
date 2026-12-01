@@ -29,12 +29,13 @@ class GradePolicy
         }
 
         $submission = $grade->submission;
-        if (!$submission) {
+        if (! $submission) {
             return false;
         }
 
         if ($user->role === 'dosen') {
             $course = $submission->assignment?->course;
+
             return $course && $course->lecturer_id === $user->id;
         }
 
@@ -56,10 +57,11 @@ class GradePolicy
         }
 
         if ($user->role === 'dosen') {
-            if (!$submission) {
+            if (! $submission) {
                 return true;
             }
             $course = $submission->assignment?->course;
+
             return $course && $course->lecturer_id === $user->id;
         }
 
@@ -77,6 +79,7 @@ class GradePolicy
 
         if ($user->role === 'dosen') {
             $course = $grade->submission?->assignment?->course;
+
             return $course && $course->lecturer_id === $user->id;
         }
 

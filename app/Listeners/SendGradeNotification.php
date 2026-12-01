@@ -45,9 +45,9 @@ class SendGradeNotification implements ShouldQueue
     public function failed(\Throwable $exception): void
     {
         Log::error('SendGradeNotification gagal diproses di worker queue', [
-            'error'   => $exception->getMessage(),
-            'file'    => $exception->getFile(),
-            'line'    => $exception->getLine(),
+            'error' => $exception->getMessage(),
+            'file' => $exception->getFile(),
+            'line' => $exception->getLine(),
         ]);
     }
 }

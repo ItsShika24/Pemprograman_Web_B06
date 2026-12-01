@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Http\Request;
 
 class NotificationController extends Controller
@@ -48,7 +47,7 @@ class NotificationController extends Controller
 
     /**
      * Menandai satu notifikasi sebagai sudah dibaca.
-     * 
+     *
      * MITIGASI IDOR (Modul Minggu 10 Poin 5 & Checkpoint 10.4):
      * Query scoping dilakukan melalui $user->notifications()->findOrFail($id)
      * sehingga pengguna dilarang dan tidak dapat menandai notifikasi milik orang lain.

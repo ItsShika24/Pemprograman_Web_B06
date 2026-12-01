@@ -24,9 +24,9 @@ class AnnouncementController extends Controller
 
         $announcement = Announcement::create([
             'course_id' => $course->id,
-            'user_id'   => $user->id,
-            'title'     => $validated['title'],
-            'content'   => $validated['content'],
+            'user_id' => $user->id,
+            'title' => $validated['title'],
+            'content' => $validated['content'],
             'is_pinned' => $request->boolean('is_pinned'),
         ]);
 

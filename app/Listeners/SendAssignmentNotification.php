@@ -54,9 +54,9 @@ class SendAssignmentNotification implements ShouldQueue
     public function failed(\Throwable $exception): void
     {
         Log::error('SendAssignmentNotification gagal diproses di worker queue', [
-            'error'   => $exception->getMessage(),
-            'file'    => $exception->getFile(),
-            'line'    => $exception->getLine(),
+            'error' => $exception->getMessage(),
+            'file' => $exception->getFile(),
+            'line' => $exception->getLine(),
         ]);
     }
 }
