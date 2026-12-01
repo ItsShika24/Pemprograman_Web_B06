@@ -29,14 +29,14 @@ class AuthorizationWebTest extends TestCase
 
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'active',
+            'status' => 'active',
         ]);
 
         $submissionA = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $studentA->id,
+            'user_id' => $studentA->id,
         ]);
 
         // Student A can view their own submission
@@ -61,11 +61,11 @@ class AuthorizationWebTest extends TestCase
 
         // Dosen 2 tries to PUT update to Dosen 1's course -> MUST RETURN 403
         $updateResponse = $this->actingAs($dosen2)->put(route('mata-kuliah.update', $course1), [
-            'code'        => $course1->code,
-            'name'        => 'Hacked Title',
-            'sks'         => 3,
+            'code' => $course1->code,
+            'name' => 'Hacked Title',
+            'sks' => 3,
             'lecturer_id' => $dosen2->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
         $updateResponse->assertStatus(403);
     }
@@ -86,18 +86,18 @@ class AuthorizationWebTest extends TestCase
 
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
         ]);
 
         $submissionA = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $studentA->id,
+            'user_id' => $studentA->id,
         ]);
 
         // Student B tries to grade Student A's submission -> MUST RETURN 403
         $response = $this->actingAs($studentB)->post(route('submissions.grade', $submissionA), [
-            'score'    => 100,
+            'score' => 100,
             'feedback' => 'Curang',
         ]);
 
@@ -113,9 +113,9 @@ class AuthorizationWebTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $draftAssignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'draft',
+            'status' => 'draft',
         ]);
 
         $response = $this->actingAs($student)->get(route('tugas.show', $draftAssignment));
@@ -173,9 +173,9 @@ class AuthorizationWebTest extends TestCase
     public function test_role_is_not_mass_assignable_on_user(): void
     {
         $user = new User([
-            'name'     => 'Testing User',
-            'email'    => 'testmass@kampuslms.test',
-            'role'     => 'admin', // Injected role
+            'name' => 'Testing User',
+            'email' => 'testmass@kampuslms.test',
+            'role' => 'admin', // Injected role
             'password' => 'secret123',
         ]);
 
@@ -193,11 +193,11 @@ class AuthorizationWebTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'    => $course->id,
-            'created_by'   => $dosen->id,
-            'status'       => 'active',
-            'due_at'       => now()->addDays(5),
-            'allow_late'   => false,
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'status' => 'active',
+            'due_at' => now()->addDays(5),
+            'allow_late' => false,
         ]);
 
         $file = UploadedFile::fake()->createWithContent('jawaban.pdf', "%PDF-1.4\nKumpulan tugas.");
@@ -210,9 +210,9 @@ class AuthorizationWebTest extends TestCase
         $response->assertRedirect(route('tugas.show', $assignment));
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
+            'user_id' => $student->id,
             'original_name' => 'jawaban.pdf',
-            'note'          => 'Jawaban tugas saya.',
+            'note' => 'Jawaban tugas saya.',
         ]);
     }
 
@@ -224,10 +224,10 @@ class AuthorizationWebTest extends TestCase
         // Student is NOT enrolled
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'active',
-            'due_at'     => now()->addDays(5),
+            'status' => 'active',
+            'due_at' => now()->addDays(5),
         ]);
 
         $response = $this->actingAs($student)->post(route('tugas.submit', $assignment), [
@@ -263,11 +263,11 @@ class AuthorizationWebTest extends TestCase
 
         $this->actingAs($dosen)
             ->post(route('mata-kuliah.store'), [
-                'code'        => 'ILG101',
-                'name'        => 'Mata Kuliah Ilegal',
-                'sks'         => 3,
+                'code' => 'ILG101',
+                'name' => 'Mata Kuliah Ilegal',
+                'sks' => 3,
                 'lecturer_id' => $dosen->id,
-                'status'      => 'active',
+                'status' => 'active',
             ])
             ->assertForbidden();
 
@@ -281,11 +281,11 @@ class AuthorizationWebTest extends TestCase
 
         $enrolledCourse = Course::factory()->create([
             'lecturer_id' => $dosen->id,
-            'name'        => 'MK Diikuti Mahasiswa XYZ',
+            'name' => 'MK Diikuti Mahasiswa XYZ',
         ]);
         $otherCourse = Course::factory()->create([
             'lecturer_id' => $dosen->id,
-            'name'        => 'MK Rahasia Kelas Lain ABC',
+            'name' => 'MK Rahasia Kelas Lain ABC',
         ]);
 
         $enrolledCourse->students()->attach($student->id, ['enrolled_at' => now()]);
@@ -304,7 +304,7 @@ class AuthorizationWebTest extends TestCase
 
         $course = Course::factory()->create([
             'lecturer_id' => $dosen->id,
-            'name'        => 'Rekayasa Keamanan Web',
+            'name' => 'Rekayasa Keamanan Web',
         ]);
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
@@ -323,17 +323,17 @@ class AuthorizationWebTest extends TestCase
 
         $course = Course::factory()->create(['lecturer_id' => $dosen1->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen1->id,
         ]);
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
+            'user_id' => $student->id,
         ]);
 
         $this->actingAs($dosen2)
             ->post(route('submissions.grade', $submission), [
-                'score'    => 85,
+                'score' => 85,
                 'feedback' => 'Bukan dosen pengampu',
             ])
             ->assertForbidden();
@@ -360,10 +360,10 @@ class AuthorizationWebTest extends TestCase
         $student = User::factory()->mahasiswa()->create();
 
         $payload = [
-            'name'    => 'Privilege Escalation Attempt',
-            'email'   => $student->email,
+            'name' => 'Privilege Escalation Attempt',
+            'email' => $student->email,
             'nim_nip' => $student->nim_nip,
-            'role'    => 'admin',
+            'role' => 'admin',
         ];
 
         $this->actingAs($student)
@@ -375,7 +375,7 @@ class AuthorizationWebTest extends TestCase
             ->assertForbidden();
 
         $this->assertDatabaseHas('users', [
-            'id'   => $student->id,
+            'id' => $student->id,
             'role' => 'mahasiswa',
         ]);
     }

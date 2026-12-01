@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Grade;
+use App\Models\Submission;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -29,11 +31,11 @@ class GradeFactory extends Factory
         ];
 
         return [
-            'submission_id' => \App\Models\Submission::factory(),
-            'graded_by'     => \App\Models\User::factory(),
-            'score'         => fake()->randomFloat(2, 60, 100),
-            'feedback'      => fake()->optional(0.7)->randomElement($feedbacks),
-            'graded_at'     => fake()->dateTimeBetween('-1 month', 'now'),
+            'submission_id' => Submission::factory(),
+            'graded_by' => User::factory(),
+            'score' => fake()->randomFloat(2, 60, 100),
+            'feedback' => fake()->optional(0.7)->randomElement($feedbacks),
+            'graded_at' => fake()->dateTimeBetween('-1 month', 'now'),
         ];
     }
 }

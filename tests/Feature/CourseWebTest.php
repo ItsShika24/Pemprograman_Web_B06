@@ -146,7 +146,7 @@ class CourseWebTest extends TestCase
     public function test_dosen_pengampu_dapat_memperbarui_deskripsi_mata_kuliah_miliknya(): void
     {
         $dosenPengampu = User::factory()->dosen()->create();
-        $uniqueCode = 'UPD-' . strtoupper(substr(uniqid(), -5));
+        $uniqueCode = 'UPD-'.strtoupper(substr(uniqid(), -5));
         $course = Course::factory()->create([
             'lecturer_id' => $dosenPengampu->id,
             'code' => $uniqueCode,

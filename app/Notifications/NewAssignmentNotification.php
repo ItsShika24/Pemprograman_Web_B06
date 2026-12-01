@@ -28,7 +28,7 @@ class NewAssignmentNotification extends Notification implements ShouldQueue
 
     /**
      * Payload notifikasi yang disimpan ke tabel `notifications`.
-     * 
+     *
      * KEAMANAN PAYLOAD (Modul Minggu 10 Poin 8):
      * Hanya menyimpan identitas publik tugas tanpa membocorkan data sensitif.
      */
@@ -42,12 +42,12 @@ class NewAssignmentNotification extends Notification implements ShouldQueue
 
         return [
             'assignment_id' => $this->assignment->id,
-            'course_name'   => $courseName,
-            'title'         => $this->assignment->title,
-            'due_at'        => $dueAtFormatted,
-            'type'          => 'assignment_published',
-            'message'       => "Tugas baru '{$this->assignment->title}' telah diterbitkan pada mata kuliah {$courseName}.",
-            'url'           => route('tugas.show', $this->assignment->id, false),
+            'course_name' => $courseName,
+            'title' => $this->assignment->title,
+            'due_at' => $dueAtFormatted,
+            'type' => 'assignment_published',
+            'message' => "Tugas baru '{$this->assignment->title}' telah diterbitkan pada mata kuliah {$courseName}.",
+            'url' => route('tugas.show', $this->assignment->id, false),
         ];
     }
 }

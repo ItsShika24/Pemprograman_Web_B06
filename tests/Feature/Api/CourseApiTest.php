@@ -56,16 +56,16 @@ class CourseApiTest extends TestCase
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
 
         Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
         ]);
 
         Material::create([
-            'course_id'   => $course->id,
+            'course_id' => $course->id,
             'uploaded_by' => $dosen->id,
-            'title'       => 'Slide Pertemuan 1',
-            'type'        => 'file',
-            'file_path'   => 'materials/dummy.pdf',
+            'title' => 'Slide Pertemuan 1',
+            'type' => 'file',
+            'file_path' => 'materials/dummy.pdf',
         ]);
 
         Sanctum::actingAs($dosen, ['*']);
@@ -115,17 +115,17 @@ class CourseApiTest extends TestCase
         $course->students()->attach($mahasiswa->id, ['enrolled_at' => now()]);
 
         $published = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'published',
-            'title'      => 'Tugas Published',
+            'status' => 'published',
+            'title' => 'Tugas Published',
         ]);
 
         $draft = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'status'     => 'draft',
-            'title'      => 'Tugas Draft',
+            'status' => 'draft',
+            'title' => 'Tugas Draft',
         ]);
 
         Sanctum::actingAs($mahasiswa, ['*']);
@@ -144,15 +144,15 @@ class CourseApiTest extends TestCase
 
         for ($i = 1; $i <= 16; $i++) {
             Material::create([
-                'course_id'     => $course->id,
-                'uploaded_by'   => $dosen->id,
-                'week_number'   => $i,
-                'title'         => "Materi Pertemuan {$i}",
-                'type'          => 'file',
-                'file_path'     => "materials/{$course->id}/materi-{$i}.pdf",
+                'course_id' => $course->id,
+                'uploaded_by' => $dosen->id,
+                'week_number' => $i,
+                'title' => "Materi Pertemuan {$i}",
+                'type' => 'file',
+                'file_path' => "materials/{$course->id}/materi-{$i}.pdf",
                 'original_name' => "materi-{$i}.pdf",
-                'file_size'     => 1024,
-                'mime_type'     => 'application/pdf',
+                'file_size' => 1024,
+                'mime_type' => 'application/pdf',
             ]);
         }
 

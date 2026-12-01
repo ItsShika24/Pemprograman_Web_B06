@@ -31,6 +31,7 @@ return new class extends Migration
             $table->index(['course_id', 'due_at']);
         });
     }
+
     /**
      * Reverse the migrations.
      */

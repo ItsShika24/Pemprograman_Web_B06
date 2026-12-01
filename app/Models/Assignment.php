@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Course;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -72,8 +70,8 @@ class Assignment extends Model
     protected function casts(): array
     {
         return [
-            'due_at'     => 'datetime',
-            'max_score'  => 'decimal:2',
+            'due_at' => 'datetime',
+            'max_score' => 'decimal:2',
             'allow_late' => 'boolean',
         ];
     }

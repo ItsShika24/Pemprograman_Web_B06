@@ -15,13 +15,13 @@ class AuthApiTest extends TestCase
     public function test_login_returns_token_and_user_without_sensitive_data(): void
     {
         $user = User::factory()->create([
-            'email'    => 'testuser@kampuslms.test',
+            'email' => 'testuser@kampuslms.test',
             'password' => Hash::make('secret123'),
         ]);
 
         $response = $this->postJson('/api/v1/auth/login', [
-            'email'       => 'testuser@kampuslms.test',
-            'password'    => 'secret123',
+            'email' => 'testuser@kampuslms.test',
+            'password' => 'secret123',
             'device_name' => 'phpunit',
         ]);
 
@@ -43,12 +43,12 @@ class AuthApiTest extends TestCase
     public function test_login_fails_with_uniform_message_for_wrong_password(): void
     {
         User::factory()->create([
-            'email'    => 'registered@kampuslms.test',
+            'email' => 'registered@kampuslms.test',
             'password' => Hash::make('correctpassword'),
         ]);
 
         $response = $this->postJson('/api/v1/auth/login', [
-            'email'    => 'registered@kampuslms.test',
+            'email' => 'registered@kampuslms.test',
             'password' => 'wrongpassword',
         ]);
 
@@ -59,7 +59,7 @@ class AuthApiTest extends TestCase
     public function test_login_fails_with_uniform_message_for_nonexistent_email(): void
     {
         $response = $this->postJson('/api/v1/auth/login', [
-            'email'    => 'doesnotexist@kampuslms.test',
+            'email' => 'doesnotexist@kampuslms.test',
             'password' => 'anypassword',
         ]);
 

@@ -31,11 +31,11 @@ class SubmissionUploadTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'    => $course->id,
-            'created_by'   => $dosen->id,
-            'status'       => 'active',
-            'due_at'       => now()->addDays(3),
-            'allow_late'   => false,
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'status' => 'active',
+            'due_at' => now()->addDays(3),
+            'allow_late' => false,
         ]);
 
         $file = UploadedFile::fake()->create('laporan_akhir.pdf', 1024, 'application/pdf');
@@ -72,11 +72,11 @@ class SubmissionUploadTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'    => $course->id,
-            'created_by'   => $dosen->id,
-            'status'       => 'active',
-            'due_at'       => now()->addDays(3),
-            'allow_late'   => false,
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'status' => 'active',
+            'due_at' => now()->addDays(3),
+            'allow_late' => false,
         ]);
 
         // 1. Pengumpulan pertama
@@ -127,11 +127,11 @@ class SubmissionUploadTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'    => $course->id,
-            'created_by'   => $dosen->id,
-            'status'       => 'active',
-            'due_at'       => now()->subDays(1), // Lewat tenggat
-            'allow_late'   => false,
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'status' => 'active',
+            'due_at' => now()->subDays(1), // Lewat tenggat
+            'allow_late' => false,
         ]);
 
         $file = UploadedFile::fake()->create('telat.pdf', 500, 'application/pdf');
@@ -143,7 +143,7 @@ class SubmissionUploadTest extends TestCase
         $response->assertSessionHas('error', 'Tenggat waktu pengumpulan telah berakhir.');
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
+            'user_id' => $student->id,
         ]);
     }
 
@@ -157,11 +157,11 @@ class SubmissionUploadTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'    => $course->id,
-            'created_by'   => $dosen->id,
-            'status'       => 'active',
-            'due_at'       => now()->subDays(1), // Lewat tenggat
-            'allow_late'   => true,
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'status' => 'active',
+            'due_at' => now()->subDays(1), // Lewat tenggat
+            'allow_late' => true,
         ]);
 
         $file = UploadedFile::fake()->create('telat_tapi_boleh.pdf', 500, 'application/pdf');
@@ -173,8 +173,8 @@ class SubmissionUploadTest extends TestCase
         $response->assertRedirect(route('tugas.show', $assignment));
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'is_late'       => true,
+            'user_id' => $student->id,
+            'is_late' => true,
         ]);
     }
 
@@ -188,11 +188,11 @@ class SubmissionUploadTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'    => $course->id,
-            'created_by'   => $dosen->id,
-            'status'       => 'active',
-            'due_at'       => now()->addDays(2),
-            'allow_late'   => false,
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'status' => 'active',
+            'due_at' => now()->addDays(2),
+            'allow_late' => false,
         ]);
 
         $invalidFile = UploadedFile::fake()->create('exploit.exe', 500);
@@ -204,7 +204,7 @@ class SubmissionUploadTest extends TestCase
         $response->assertSessionHasErrors('file');
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
+            'user_id' => $student->id,
         ]);
     }
 
@@ -218,7 +218,7 @@ class SubmissionUploadTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
         ]);
 
@@ -227,12 +227,12 @@ class SubmissionUploadTest extends TestCase
 
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => $filePath,
+            'user_id' => $student->id,
+            'file_path' => $filePath,
             'original_name' => 'laporan_asli.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         $response = $this->actingAs($student)->get(route('submissions.download', $submission));
@@ -254,7 +254,7 @@ class SubmissionUploadTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
         ]);
 
@@ -263,12 +263,12 @@ class SubmissionUploadTest extends TestCase
 
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => $filePath,
+            'user_id' => $student->id,
+            'file_path' => $filePath,
             'original_name' => 'jawaban_mhs.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         $response = $this->actingAs($dosen)->get(route('submissions.download', $submission));
@@ -288,7 +288,7 @@ class SubmissionUploadTest extends TestCase
         $course->students()->attach([$studentA->id, $studentB->id], ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
         ]);
 
@@ -297,12 +297,12 @@ class SubmissionUploadTest extends TestCase
 
         $submissionA = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $studentA->id,
-            'file_path'     => $filePath,
+            'user_id' => $studentA->id,
+            'file_path' => $filePath,
             'original_name' => 'jawaban_a.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         // Mahasiswa B mencoba mengunduh berkas jawaban Mahasiswa A via URL langsung -> 403 Forbidden
@@ -317,18 +317,18 @@ class SubmissionUploadTest extends TestCase
         $student = User::factory()->mahasiswa()->create();
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
         ]);
 
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => "submissions/{$assignment->id}/dummy.pdf",
+            'user_id' => $student->id,
+            'file_path' => "submissions/{$assignment->id}/dummy.pdf",
             'original_name' => 'dummy.pdf',
-            'file_size'     => 512,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 512,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         $response = $this->get(route('submissions.download', $submission));
@@ -344,32 +344,32 @@ class SubmissionUploadTest extends TestCase
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
 
         $assignment = Assignment::factory()->create([
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'created_by' => $dosen->id,
-            'max_score'  => 100,
+            'max_score' => 100,
         ]);
 
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => "submissions/{$assignment->id}/laporan.pdf",
+            'user_id' => $student->id,
+            'file_path' => "submissions/{$assignment->id}/laporan.pdf",
             'original_name' => 'laporan.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         $response = $this->actingAs($dosen)->post(route('submissions.grade', $submission), [
-            'score'    => 90,
+            'score' => 90,
             'feedback' => 'Bagus, pengerjaan rapi dan tepat waktu.',
         ]);
 
         $response->assertRedirect();
         $this->assertDatabaseHas('grades', [
             'submission_id' => $submission->id,
-            'graded_by'     => $dosen->id,
-            'score'         => 90,
-            'feedback'      => 'Bagus, pengerjaan rapi dan tepat waktu.',
+            'graded_by' => $dosen->id,
+            'score' => 90,
+            'feedback' => 'Bagus, pengerjaan rapi dan tepat waktu.',
         ]);
     }
 
@@ -383,16 +383,16 @@ class SubmissionUploadTest extends TestCase
 
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $studentB->id,
-            'file_path'     => "submissions/{$assignment->id}/dummy.pdf",
+            'user_id' => $studentB->id,
+            'file_path' => "submissions/{$assignment->id}/dummy.pdf",
             'original_name' => 'dummy.pdf',
-            'file_size'     => 512,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 512,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
 
         $response = $this->actingAs($studentA)->post(route('submissions.grade', $submission), [
-            'score'    => 100,
+            'score' => 100,
             'feedback' => 'Mencoba menilai sendiri/teman',
         ]);
 

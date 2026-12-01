@@ -15,18 +15,18 @@ class CourseResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'          => $this->id,
-            'code'        => $this->code,
-            'name'        => $this->name,
+            'id' => $this->id,
+            'code' => $this->code,
+            'name' => $this->name,
             'description' => $this->description,
-            'sks'         => $this->sks,
-            'status'      => $this->status,
-            'lecturer'    => new UserResource($this->whenLoaded('lecturer')),
-            'counts'      => [
-                'materials'   => $this->whenCounted('materials'),
+            'sks' => $this->sks,
+            'status' => $this->status,
+            'lecturer' => new UserResource($this->whenLoaded('lecturer')),
+            'counts' => [
+                'materials' => $this->whenCounted('materials'),
                 'assignments' => $this->whenCounted('assignments'),
             ],
-            'created_at'  => $this->created_at?->toIso8601String(),
+            'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
 }

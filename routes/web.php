@@ -27,6 +27,7 @@ Route::get('/', function () {
     if (auth()->check()) {
         return redirect()->route('dashboard');
     }
+
     return view('welcome');
 })->name('home');
 
@@ -42,7 +43,6 @@ Route::middleware('guest')->group(function () {
 
 // Logout (Khusus POST untuk mencegah CSRF logout via tautan GET)
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-
 
 // ==================== ROUTE TERAUTENTIKASI (AUTH) ====================
 
@@ -78,7 +78,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllAsRead');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.markAsRead');
 
-
     // ----------------------------------------------------------------------
     // GRUP 1: ADMINISTRATOR (prefix: /admin, name: admin., middleware: role:admin)
     // ----------------------------------------------------------------------
@@ -91,7 +90,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/courses/{course}/enroll', [CourseController::class, 'enroll'])->name('courses.enroll');
         Route::delete('/courses/{course}/unenroll/{student}', [CourseController::class, 'unenroll'])->name('courses.unenroll');
     });
-
 
     // ----------------------------------------------------------------------
     // GRUP 2: DOSEN (prefix: /dosen, name: dosen., middleware: role:dosen)
@@ -114,7 +112,6 @@ Route::middleware('auth')->group(function () {
                 ->name('courses.materials.show.scoped');
         });
     });
-
 
     // ----------------------------------------------------------------------
     // GRUP 3: MAHASISWA (prefix: /mahasiswa, name: mahasiswa., middleware: role:mahasiswa)
@@ -139,7 +136,6 @@ Route::middleware('auth')->group(function () {
     });
 
 });
-
 
 // ==================== ALIAS ROUTE KOMPATIBILITAS VIEW ====================
 // Menjaga kompatibilitas penuh dengan template blade yang ada saat ini

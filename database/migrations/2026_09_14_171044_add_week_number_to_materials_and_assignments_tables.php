@@ -11,19 +11,19 @@ return new class extends Migration
         // Tambah week_number ke materials — pertemuan ke-1 s/d 16
         Schema::table('materials', function (Blueprint $table) {
             $table->unsignedTinyInteger('week_number')
-                  ->nullable()
-                  ->default(null)
-                  ->after('external_url')
-                  ->comment('Nomor pertemuan 1–16, null berarti tidak terikat pertemuan tertentu');
+                ->nullable()
+                ->default(null)
+                ->after('external_url')
+                ->comment('Nomor pertemuan 1–16, null berarti tidak terikat pertemuan tertentu');
         });
 
         // Tambah week_number ke assignments
         Schema::table('assignments', function (Blueprint $table) {
             $table->unsignedTinyInteger('week_number')
-                  ->nullable()
-                  ->default(null)
-                  ->after('status')
-                  ->comment('Nomor pertemuan 1–16, null berarti tidak terikat pertemuan tertentu');
+                ->nullable()
+                ->default(null)
+                ->after('status')
+                ->comment('Nomor pertemuan 1–16, null berarti tidak terikat pertemuan tertentu');
         });
     }
 

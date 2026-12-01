@@ -31,6 +31,7 @@ class SubmissionPolicy
 
         if ($user->role === 'dosen') {
             $course = $submission->assignment?->course;
+
             return $course && $course->lecturer_id === $user->id;
         }
 
@@ -52,6 +53,7 @@ class SubmissionPolicy
 
         if ($assignment) {
             $course = $assignment->course;
+
             return $course && $course->students()->whereKey($user->id)->exists();
         }
 
@@ -70,6 +72,7 @@ class SubmissionPolicy
 
         if ($user->role === 'dosen') {
             $course = $submission->assignment?->course;
+
             return $course && $course->lecturer_id === $user->id;
         }
 

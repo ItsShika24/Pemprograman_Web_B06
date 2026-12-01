@@ -41,7 +41,7 @@ class Submission extends Model
 
             $creatorId = $submission->relationLoaded('assignment')
                 ? $submission->assignment?->created_by
-                : ($submission->assignment_id ? \App\Models\Assignment::whereKey($submission->assignment_id)->value('created_by') : null);
+                : ($submission->assignment_id ? Assignment::whereKey($submission->assignment_id)->value('created_by') : null);
 
             if ($creatorId) {
                 Cache::forget("dashboard.stats.user.{$creatorId}");
@@ -53,7 +53,7 @@ class Submission extends Model
 
             $creatorId = $submission->relationLoaded('assignment')
                 ? $submission->assignment?->created_by
-                : ($submission->assignment_id ? \App\Models\Assignment::whereKey($submission->assignment_id)->value('created_by') : null);
+                : ($submission->assignment_id ? Assignment::whereKey($submission->assignment_id)->value('created_by') : null);
 
             if ($creatorId) {
                 Cache::forget("dashboard.stats.user.{$creatorId}");
@@ -79,7 +79,7 @@ class Submission extends Model
         $pow = min($pow, count($units) - 1);
         $bytes /= (1 << (10 * $pow));
 
-        return round($bytes, 2) . ' ' . $units[$pow];
+        return round($bytes, 2).' '.$units[$pow];
     }
 
     public function assignment()
